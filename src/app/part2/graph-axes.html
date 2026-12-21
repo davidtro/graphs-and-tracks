@@ -1,0 +1,12 @@
+<svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img" aria-label="Empty graphs of position, velocity and acceleration versus time">
+  @for (p of panels; track p.label) {
+    <g [style.--c]="p.color">
+      <line class="axis-y" [attr.x1]="left" [attr.y1]="p.top" [attr.x2]="left" [attr.y2]="p.bottom" />
+      <line class="axis-t" [attr.x1]="left" [attr.y1]="p.zero" [attr.x2]="right" [attr.y2]="p.zero" />
+      <text class="name" [attr.x]="left - 12" [attr.y]="p.top + 12">{{ p.label }}</text>
+      <text class="zero" [attr.x]="left - 8" [attr.y]="p.zero + 4">0</text>
+      <text class="tlabel" [attr.x]="right + 6" [attr.y]="p.zero + 4">t</text>
+      <line class="tick" [attr.x1]="right" [attr.y1]="p.zero - 5" [attr.x2]="right" [attr.y2]="p.zero + 5" />
+    </g>
+  }
+</svg>

@@ -1,0 +1,464 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core'
+import { clipSegment, dragHandle, moveSegment, restoreSegment, Snapper } from './editing'
+import {
+	ABS, AXIS_LIMITS, Axis, HandleKind, MIN_DRAG2, Pt, Segment, Shape, clamp, fitFreehand,
+	handlesOf, rangeOf, samplePoints
+} from './geometry'
+import { SketchState } from './sketch-state'
+
+export type Tool = 'pointer' | 'line' | 'half' | 'parab' | 'free' | 'clip'
+
+/** Display layout: reference units (see geometry.ts) → SVG units. The width is fixed; the height follows the space available. */
+const VIEW_W = 600
+const X0 = 44
+const RIGHT_MARGIN = 34
+const SX = (VIEW_W - X0 - RIGHT_MARGIN) / ABS
+const PANEL_GAP = 8
+const MIN_VIEW_H = 300
+const MAX_VIEW_H = 1400
+
+interface Layout {
+	sy: number
+	top: number[]
+	bottom: number[]
+	zero: number[]
+}
+
+function layoutFor(viewH: number): Layout {
+	const panelH = (viewH - 2 * PANEL_GAP) / 3
+	const sy = (panelH - 16) / 90
+	const top = [0, 1, 2].map(i => i * (panelH + PANEL_GAP))
+	const bottom = top.map(t => t + panelH)
+	// position is drawn from the bottom of its panel; velocity and acceleration are centred
+	const zero = [bottom[0] - 10, top[1] + panelH / 2, top[2] + panelH / 2]
+	return { sy, top, bottom, zero }
+}
+
+const HANDLE_HIT_PX = 20
+const SEGMENT_HIT_PX = 14
+const MIN_DRAG_PX = 7
+const MIN_CURVE_WIDTH = 6
+
+type Drag =
+	| { mode: 'create', tool: Shape, axis: Axis, start: Pt, current: Pt }
+	| { mode: 'free', axis: Axis, points: Pt[] }
+	| { mode: 'move', id: number, start: Pt, original: Segment }
+	| { mode: 'handle', id: number, kind: HandleKind, original: Segment }
+	| { mode: 'clip', id: number, axis: Axis, from: number, to: number }
+
+const COLORS: Record<Axis, string> = {
+	0: 'var(--position)',
+	1: 'var(--velocity)',
+	2: 'var(--acceleration)'
+}
+
+interface DrawnSegment {
+	id: number
+	axis: Axis
+	path: string
+	color: string
+	selected: boolean
+	problem: boolean
+}
+
+@Component({
+	selector: 'gt-sketch-editor',
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	templateUrl: './sketch-editor.html',
+	styleUrl: './sketch-editor.scss'
+})
+export class SketchEditor {
+	state = input.required<SketchState>()
+	/** Emitted when the student asks for feedback (the "?" tool) */
+	check = output<void>()
+
+	protected readonly tool = signal<Tool>('line')
+	protected readonly drag = signal<Drag | null>(null)
+
+	private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg')
+
+	constructor() {
+		const destroyRef = inject(DestroyRef)
+		afterNextRender(() => {
+			const el = this.svg().nativeElement
+			const update = () => {
+				const { width, height } = el.getBoundingClientRect()
+				if (width > 0 && height > 0) {
+					this.viewH.set(Math.round(Math.min(MAX_VIEW_H, Math.max(MIN_VIEW_H, VIEW_W * height / width))))
+				}
+			}
+			update()
+			const observer = new ResizeObserver(update)
+			observer.observe(el)
+			destroyRef.onDestroy(() => observer.disconnect())
+		})
+	}
+
+	protected readonly viewH = signal(440)
+	protected readonly lay = computed(() => layoutFor(this.viewH()))
+	protected readonly viewBox = computed(() => `0 0 ${VIEW_W} ${this.viewH()}`)
+	protected readonly axes: Axis[] = [0, 1, 2]
+	protected readonly labels = ['s', 'v', 'a']
+	protected readonly colors = COLORS
+	protected readonly x0 = X0
+	protected readonly xEnd = X0 + ABS * SX
+
+	protected readonly toolList: { id: Tool, label: string }[] = [
+		{ id: 'pointer', label: 'Select and edit' },
+		{ id: 'line', label: 'Line' },
+		{ id: 'half', label: 'Half parabola' },
+		{ id: 'parab', label: 'Full parabola' },
+		{ id: 'free', label: 'Freehand curve' },
+		{ id: 'clip', label: 'Clip or restore a curve' }
+	]
+
+	protected readonly canDelete = computed(() => this.state().selected() !== null)
+	protected readonly canRestore = computed(() => {
+		const sel = this.state().selected()
+		return sel !== null && sel.shape !== 'line' && sel.clip !== undefined
+	})
+
+	protected readonly ticks = computed(() => this.state().ticks().map(t => X0 + t * SX))
+
+	protected readonly drawn = computed<DrawnSegment[]>(() => {
+		const state = this.state()
+		const selected = state.selectedId()
+		const problem = state.highlightId()
+		return state.segments().map(seg => ({
+			id: seg.id,
+			axis: seg.axis,
+			path: this.pathOf(seg),
+			color: COLORS[seg.axis],
+			selected: seg.id === selected,
+			problem: seg.id === problem
+		}))
+	})
+
+	protected readonly handles = computed(() => {
+		const sel = this.state().selected()
+		if (!sel) { return [] }
+		return handlesOf(sel).map(h => ({
+			kind: h.kind,
+			big: h.big,
+			x: X0 + h.t * SX,
+			y: this.lay().zero[sel.axis] - h.y * this.lay().sy,
+			color: COLORS[sel.axis]
+		}))
+	})
+
+	/** Segment or stroke being drawn right now */
+	protected readonly draft = computed(() => {
+		const drag = this.drag()
+		if (!drag) { return null }
+
+		if (drag.mode === 'create') {
+			const seg = this.createSegment(drag, 0)
+			return seg ? { path: this.pathOf(seg), color: COLORS[drag.axis] } : null
+		}
+		if (drag.mode === 'free') {
+			return { path: this.polyline(drag.axis, drag.points), color: COLORS[drag.axis] }
+		}
+		return null
+	})
+
+	protected readonly clipHint = computed(() => {
+		const drag = this.drag()
+		if (!drag || drag.mode !== 'clip') { return null }
+		const y = this.lay().zero[drag.axis] - (drag.axis === 0 ? 30 : 0) * this.lay().sy
+		return { x1: X0 + drag.from * SX, x2: X0 + drag.to * SX, y, color: COLORS[drag.axis] }
+	})
+
+	// ------------------------------------------------------------------------------------------
+	// Toolbar
+	// ------------------------------------------------------------------------------------------
+
+	protected choose(tool: Tool) {
+		this.tool.set(tool)
+		if (tool !== 'pointer' && tool !== 'clip') { this.state().select(null) }
+	}
+
+	protected deleteSelected() { this.state().removeSelected() }
+
+	protected clearAll() {
+		if (this.state().segments().length === 0) { return }
+		if (confirm('Delete ALL of your graphs?')) { this.state().clear() }
+	}
+
+	protected restoreSelected() {
+		const sel = this.state().selected()
+		if (sel) { this.state().update(sel.id, restoreSegment) }
+	}
+
+	@HostListener('document:keydown', ['$event'])
+	protected onKey(event: KeyboardEvent) {
+		if (event.key !== 'Backspace' && event.key !== 'Delete') { return }
+		const target = event.target as HTMLElement | null
+		if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) { return }
+		if (this.state().selectedId() !== null) {
+			event.preventDefault()
+			this.state().removeSelected()
+		}
+	}
+
+	// ------------------------------------------------------------------------------------------
+	// Pointer handling (mouse, pen and touch behave identically)
+	// ------------------------------------------------------------------------------------------
+
+	protected onDown(event: PointerEvent) {
+		if (event.pointerType === 'mouse' && event.button !== 0) { return }
+
+		const px = this.toSvg(event)
+		const axis = this.axisAt(px.y)
+		const pt = this.fromSvg(px, axis)
+		const state = this.state()
+		const tool = this.tool()
+
+		this.svg().nativeElement.setPointerCapture(event.pointerId)
+		event.preventDefault()
+
+		// The handles of a selected segment can always be grabbed
+		const selected = state.selected()
+		if (selected && (tool === 'pointer')) {
+			const handle = this.handleAt(selected, px)
+			if (handle) {
+				this.drag.set(handle === 'move'
+					? { mode: 'move', id: selected.id, start: this.fromSvg(px, selected.axis, true), original: selected }
+					: { mode: 'handle', id: selected.id, kind: handle, original: selected })
+				return
+			}
+		}
+
+		if (tool === 'pointer' || tool === 'clip') {
+			const hit = this.segmentAt(px)
+			if (tool === 'pointer') {
+				state.select(hit?.id ?? null)
+				return
+			}
+			// Clip tool: first tap picks a curve, then drag along it
+			if (hit && hit.shape !== 'line' && hit.id !== state.selectedId()) {
+				state.select(hit.id)
+				return
+			}
+			if (selected && selected.shape !== 'line') {
+				const t = this.fromSvg(px, selected.axis, true).t
+				this.drag.set({ mode: 'clip', id: selected.id, axis: selected.axis, from: t, to: t })
+			}
+			return
+		}
+
+		// Drawing tools
+		state.select(null)
+		if (tool === 'free') {
+			this.drag.set({ mode: 'free', axis, points: [pt] })
+			return
+		}
+
+		const start = state.snapPoint(pt, axis)
+		this.drag.set({ mode: 'create', tool, axis, start, current: start })
+	}
+
+	protected onMove(event: PointerEvent) {
+		const drag = this.drag()
+		if (!drag) { return }
+
+		const px = this.toSvg(event)
+		const state = this.state()
+
+		switch (drag.mode) {
+			case 'create': {
+				const pt = this.fromSvg(px, drag.axis, true)
+				const t = state.snapTime(pt.t)
+				const limits = AXIS_LIMITS[drag.axis]
+				this.drag.set({ ...drag, current: { t, y: clamp(pt.y, limits.min, limits.max) } })
+				break
+			}
+			case 'free': {
+				const pt = this.fromSvg(px, drag.axis, true)
+				this.drag.set({ ...drag, points: [...drag.points, pt] })
+				break
+			}
+			case 'move': {
+				const pt = this.fromSvg(px, drag.original.axis, true)
+				const snapper = this.snapper(drag.original)
+				state.update(drag.id, () => moveSegment(drag.original, pt.t - drag.start.t, pt.y - drag.start.y, snapper))
+				break
+			}
+			case 'handle': {
+				const pt = this.fromSvg(px, drag.original.axis, true)
+				const snapper = this.snapper(drag.original)
+				state.update(drag.id, () => dragHandle(drag.original, drag.kind, pt, snapper))
+				break
+			}
+			case 'clip': {
+				const pt = this.fromSvg(px, drag.axis, true)
+				this.drag.set({ ...drag, to: clamp(pt.t, 0, ABS) })
+				break
+			}
+		}
+	}
+
+	protected onUp(event: PointerEvent) {
+		const drag = this.drag()
+		if (!drag) { return }
+		this.drag.set(null)
+
+		const state = this.state()
+
+		switch (drag.mode) {
+			case 'create': {
+				const seg = this.createSegment(drag, state.newId())
+				if (seg && this.farEnough(drag.start, drag.current, seg.shape)) {
+					state.add(seg)
+					state.select(seg.id)
+					this.tool.set('pointer')
+				}
+				break
+			}
+			case 'free': {
+				const seg = fitFreehand(this.snapStroke(drag.points, drag.axis), drag.axis, state.newId())
+				if (seg) {
+					state.add(seg)
+					state.select(seg.id)
+					this.tool.set('pointer')
+				}
+				break
+			}
+			case 'clip': {
+				const seg = state.segments().find(s => s.id === drag.id)
+				if (seg) {
+					const snapper = this.snapper(seg)
+					state.update(seg.id, s => clipSegment(s, drag.from, drag.to, snapper))
+				}
+				break
+			}
+		}
+
+		if (this.svg().nativeElement.hasPointerCapture(event.pointerId)) {
+			this.svg().nativeElement.releasePointerCapture(event.pointerId)
+		}
+	}
+
+	protected onCancel() { this.drag.set(null) }
+
+	// ------------------------------------------------------------------------------------------
+	// Helpers
+	// ------------------------------------------------------------------------------------------
+
+	private snapper(seg: Segment): Snapper {
+		const state = this.state()
+		return {
+			time: t => state.snapTime(t, seg.id),
+			point: p => state.snapPoint(p, seg.axis, seg.id)
+		}
+	}
+
+	private createSegment(drag: Extract<Drag, { mode: 'create' }>, id: number): Segment | null {
+		const { start, current } = drag
+		if (drag.tool === 'line') {
+			return { id, axis: drag.axis, shape: 'line', p0: start, p1: current }
+		}
+		if (Math.abs(current.t - start.t) < 1) { return null }
+
+		return {
+			id, axis: drag.axis, shape: drag.tool,
+			p0: start,
+			// a full parabola's end points share the first height; the second corner sets the vertex
+			p1: current
+		}
+	}
+
+	private farEnough(a: Pt, b: Pt, shape: Shape) {
+		const dx = (b.t - a.t) * SX
+		const dy = (b.y - a.y) * this.lay().sy
+		if (Math.hypot(dx, dy) < MIN_DRAG_PX || (b.t - a.t) ** 2 + (b.y - a.y) ** 2 < MIN_DRAG2) { return false }
+		return shape === 'line' ? Math.abs(b.t - a.t) >= 1 : Math.abs(b.t - a.t) >= MIN_CURVE_WIDTH
+	}
+
+	/** Snaps the first and last point of a freehand stroke like any other end points */
+	private snapStroke(points: Pt[], axis: Axis): Pt[] {
+		if (points.length < 2) { return points }
+		const state = this.state()
+		const out = points.slice()
+		out[0] = state.snapPoint(out[0], axis)
+		out[out.length - 1] = state.snapPoint(out[out.length - 1], axis)
+		return out
+	}
+
+	private pathOf(seg: Segment): string {
+		return this.polyline(seg.axis, samplePoints(seg))
+	}
+
+	private polyline(axis: Axis, points: Pt[]): string {
+		return points
+			.map((p, i) => `${i ? 'L' : 'M'}${(X0 + p.t * SX).toFixed(1)},${(this.lay().zero[axis] - p.y * this.lay().sy).toFixed(1)}`)
+			.join(' ')
+	}
+
+	private toSvg(event: PointerEvent): { x: number, y: number } {
+		const el = this.svg().nativeElement
+		const ctm = el.getScreenCTM()
+		if (!ctm) { return { x: 0, y: 0 } }
+		const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse())
+		return { x: p.x, y: p.y }
+	}
+
+	private axisAt(y: number): Axis {
+		const { top, bottom } = this.lay()
+		return y < (bottom[0] + top[1]) / 2 ? 0 : (y < (bottom[1] + top[2]) / 2 ? 1 : 2)
+	}
+
+	/** SVG point → reference units of a graph; with `free` the point may lie beyond the graph's limits */
+	private fromSvg(px: { x: number, y: number }, axis: Axis, free = false): Pt {
+		const t = (px.x - X0) / SX
+		const y = (this.lay().zero[axis] - px.y) / this.lay().sy
+		if (free) { return { t: clamp(t, 0, ABS), y } }
+		const limits = AXIS_LIMITS[axis]
+		return { t: clamp(t, 0, ABS), y: clamp(y, limits.min, limits.max) }
+	}
+
+	private handleAt(seg: Segment, px: { x: number, y: number }): HandleKind | null {
+		let best: { kind: HandleKind, d: number } | null = null
+		for (const h of handlesOf(seg)) {
+			const d = Math.hypot(X0 + h.t * SX - px.x, this.lay().zero[seg.axis] - h.y * this.lay().sy - px.y)
+			// the big (move) handle wins ties because it sits among the small ones
+			if (d <= HANDLE_HIT_PX && (!best || d < best.d - (h.big ? 6 : 0))) { best = { kind: h.kind, d } }
+		}
+		return best?.kind ?? null
+	}
+
+	private segmentAt(px: { x: number, y: number }): Segment | null {
+		const axis = this.axisAt(px.y)
+		const pt = this.fromSvg(px, axis, true)
+		let best: { seg: Segment, d: number } | null = null
+
+		for (const seg of this.state().segments()) {
+			if (seg.axis !== axis) { continue }
+			const [lo, hi] = rangeOf(seg)
+			if (pt.t < lo - 6 || pt.t > hi + 6) { continue }
+			// measure in screen units so that the tolerance feels the same horizontally and vertically
+			const d = this.pixelDistance(seg, pt)
+			if (d <= SEGMENT_HIT_PX && (!best || d < best.d)) { best = { seg, d } }
+		}
+		return best?.seg ?? null
+	}
+
+	private pixelDistance(seg: Segment, p: Pt): number {
+		const scaled = (q: Pt): Pt => ({ t: q.t * SX, y: q.y * this.lay().sy })
+		const points = samplePoints(seg, 40).map(scaled)
+		const target = scaled(p)
+		let best = Infinity
+		for (let i = 1; i < points.length; i++) {
+			best = Math.min(best, spanDistance(target, points[i - 1], points[i]))
+		}
+		return best
+	}
+
+}
+
+function spanDistance(p: Pt, a: Pt, b: Pt) {
+	const dx = b.t - a.t
+	const dy = b.y - a.y
+	const len2 = dx * dx + dy * dy
+	const u = len2 === 0 ? 0 : clamp(((p.t - a.t) * dx + (p.y - a.y) * dy) / len2, 0, 1)
+	return Math.hypot(p.t - (a.t + u * dx), p.y - (a.y + u * dy))
+}

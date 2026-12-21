@@ -1,0 +1,44 @@
+<div class="toolbar" role="toolbar" aria-label="Sketching tools">
+	@for (t of toolList; track t.id) {
+		<button type="button" class="tool" [class.active]="tool() === t.id" [attr.aria-label]="t.label" [title]="t.label" (click)="choose(t.id)">
+			@switch (t.id) {
+				@case ('pointer') { <svg viewBox="0 0 24 24"><path d="M6 3l12 9-6 1 3 6-3 1.5-3-6-4 4z" /></svg> }
+				@case ('line') { <svg viewBox="0 0 24 24"><path d="M4 19L20 5" /></svg> }
+				@case ('half') { <svg viewBox="0 0 24 24"><path d="M4 20C12 20 18 14 20 4" /></svg> }
+				@case ('parab') { <svg viewBox="0 0 24 24"><path d="M3 5C8 25 16 25 21 5" /></svg> }
+				@case ('free') { <svg viewBox="0 0 24 24"><path d="M3 16C6 4 9 4 11 12S16 20 21 8" /></svg> }
+				@case ('clip') { <svg viewBox="0 0 24 24"><path d="M3 18C8 2 16 2 21 18" /><path d="M8 21L16 3" class="cut" /></svg> }
+			}
+		</button>
+	}
+	<span class="spacer"></span>
+	<button type="button" class="text" [disabled]="!canRestore()" (click)="restoreSelected()">Restore</button>
+	<button type="button" class="text" [disabled]="!canDelete()" (click)="deleteSelected()">Delete</button>
+	<button type="button" class="text" (click)="clearAll()">Clear all</button>
+	<button type="button" class="check" aria-label="Check my graphs" title="Check my graphs" (click)="check.emit()">?</button>
+</div>
+
+<svg #svg class="canvas" [attr.viewBox]="viewBox()" preserveAspectRatio="xMidYMid meet"
+	(pointerdown)="onDown($event)" (pointermove)="onMove($event)" (pointerup)="onUp($event)" (pointercancel)="onCancel()">
+	@for (a of axes; track a) {
+		<rect class="panel" x="0" [attr.y]="lay().top[a]" width="600" [attr.height]="lay().bottom[a] - lay().top[a]" />
+		<line class="axis" [attr.x1]="x0" [attr.x2]="xEnd + 6" [attr.y1]="lay().zero[a]" [attr.y2]="lay().zero[a]" />
+		<line class="axis" [attr.x1]="x0" [attr.x2]="x0" [attr.y1]="lay().top[a] + 4" [attr.y2]="lay().bottom[a] - 2" />
+		<text class="label" [attr.fill]="colors[a]" x="14" [attr.y]="lay().top[a] + 20">{{ labels[a] }}</text>
+		<text class="tlabel" [attr.x]="xEnd + 10" [attr.y]="lay().zero[a] + 15">t</text>
+	}
+	@for (x of ticks(); track x) {
+		@for (a of axes; track a) {
+			<line class="tick" [attr.x1]="x" [attr.x2]="x" [attr.y1]="lay().zero[a] - 4" [attr.y2]="lay().zero[a] + 4" />
+		}
+	}
+	@for (seg of drawn(); track seg.id) {
+		@if (seg.problem) { <path class="problem" [attr.d]="seg.path" /> }
+		<path class="seg" [class.selected]="seg.selected" [attr.d]="seg.path" [attr.stroke]="seg.color" />
+	}
+	@if (draft(); as d) { <path class="seg draft" [attr.d]="d.path" [attr.stroke]="d.color" /> }
+	@if (clipHint(); as c) { <line class="clip" [attr.x1]="c.x1" [attr.x2]="c.x2" [attr.y1]="c.y" [attr.y2]="c.y" [attr.stroke]="c.color" /> }
+	@for (h of handles(); track h.kind) {
+		<circle class="handle" [class.big]="h.big" [attr.cx]="h.x" [attr.cy]="h.y" [attr.r]="h.big ? 9 : 5" [attr.stroke]="h.color" />
+	}
+</svg>

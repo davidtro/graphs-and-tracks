@@ -1,0 +1,31 @@
+name: Build and publish to gh-pages
+
+on:
+  push:
+    branches: [angular-modern]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --watch=false
+      - run: npx ng build --base-href /${{ github.event.repository.name }}/
+      - name: Single-page-app fallback for GitHub Pages
+        run: |
+          cp dist/graphs-and-tracks-ng/browser/index.html dist/graphs-and-tracks-ng/browser/404.html
+          touch dist/graphs-and-tracks-ng/browser/.nojekyll
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: dist/graphs-and-tracks-ng/browser
+          publish_branch: gh-pages

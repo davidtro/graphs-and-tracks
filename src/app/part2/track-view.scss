@@ -1,0 +1,46 @@
+:host { display: block; }
+
+svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+.track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 10;
+  stroke-linejoin: round;
+}
+
+.post { fill: var(--track); }
+.base { fill: var(--track); }
+
+.height {
+  fill: white;
+  font: 500 13px 'Roboto Mono', monospace;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.ball {
+  fill: var(--ball);
+  stroke: #a50e2c;
+  stroke-width: 3;
+  stroke-dasharray: 4 3;
+}
+
+.axis-hint {
+  fill: #666;
+  stroke: #666;
+  stroke-width: 1.5;
+  font: 12px Roboto, sans-serif;
+
+  text { stroke: none; }
+  path { stroke: none; }
+}
+
+.v0 {
+  stroke: #c0189c;
+  stroke-width: 2;
+  fill: #c0189c;
+
+  text { stroke: none; font: italic 13px Roboto, sans-serif; }
+  path { stroke: none; }
+}

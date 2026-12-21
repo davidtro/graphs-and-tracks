@@ -1,0 +1,15 @@
+:host { display: block; }
+
+svg { width: 100%; height: 100%; display: block; }
+
+.axis-y { stroke: var(--c); stroke-width: 2; }
+
+.axis-t, .tick {
+  stroke: #333;
+  stroke-width: 1.5;
+}
+.axis-t { stroke-dasharray: 2 6; stroke-linecap: round; }
+
+.name { fill: var(--c); font: 700 21px Roboto, sans-serif; text-anchor: end; }
+.zero, .tlabel { fill: #333; font: 16px Roboto, sans-serif; }
+.zero { text-anchor: end; }

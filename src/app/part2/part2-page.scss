@@ -1,0 +1,126 @@
+:host { display: block; }
+
+:host { display: block; height: 100%; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'info graphs'
+    'track graphs';
+  gap: 6px;
+  height: 100%;
+  min-height: 600px;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: 'graphs' 'info' 'track';
+    height: auto;
+  }
+  .graphs { height: 520px; }
+}
+
+.card {
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  display: flex;
+  flex-direction: column;
+}
+
+.info {
+  grid-area: info;
+  padding: 16px 16px 0;
+  font-size: 16px;
+  line-height: 1.4;
+
+  h2 {
+    margin: 0 0 12px;
+    color: var(--teal);
+    font-size: 21px;
+    font-weight: 500;
+  }
+
+  p { margin: 0 0 12px; }
+  .sketch { font-size: 17px; }
+
+  .description {
+    padding: 8px 10px;
+    background: #f6f6f6;
+    border-left: 3px solid var(--teal);
+  }
+
+  .msg { padding: 6px 10px; border-left: 3px solid #999; background: #f6f6f6;
+    &.kudos, &.congrats { border-color: #2eb82e; }
+    &.problem { border-color: crimson; }
+    &.suggest { border-color: #ff6b35; }
+  }
+
+  .hint {
+    margin-top: auto;
+    font-size: 13px;
+    color: #888;
+  }
+
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 -16px;
+    padding: 6px 12px;
+    background: #ececec;
+    font-size: 14px;
+  }
+
+  footer button {
+    border: 0;
+    background: none;
+    color: #555;
+    font: inherit;
+    text-transform: uppercase;
+    padding: 6px 8px;
+    cursor: pointer;
+
+    &:disabled { color: #bbb; cursor: default; }
+  }
+}
+
+.graphs {
+  grid-area: graphs;
+  padding: 8px 12px;
+  min-height: 0;
+
+  gt-sketch-editor { flex: 1; min-height: 0; }
+}
+
+.track-area {
+  grid-area: track;
+  position: relative;
+  background: var(--track-area);
+  padding: 8px 0 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+
+.roll {
+  position: absolute;
+  left: 0;
+  top: 40px;
+  border: 0;
+  background: crimson;
+  color: white;
+  font: 700 17px Roboto, sans-serif;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  border-radius: 0 3px 3px 0;
+  cursor: pointer;
+  z-index: 1;
+
+  &:hover:not(:disabled) { background: #b0102c; }
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  &:disabled { opacity: .6; cursor: default; }
+}
