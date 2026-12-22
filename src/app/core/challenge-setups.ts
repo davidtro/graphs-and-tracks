@@ -134,7 +134,7 @@ export const CHALLENGES_INTERMEDIATE: Challenge[] = [
 		type: CHALLENGE_TYPE.EXAMPLE,
 		difficulty: CHALLENGE_DIFFICULTY.INTERMEDIATE,
 		mode: MODE_NORMAL,
-		goal: { position: 450, velocity: 10, posts: [10, 2, 2, 1, 0, 2, 4] }
+		goal: { position: 450, velocity: 10, posts: [10, 2, 2, 1, 0, 2] }
 	}
 ]
 
