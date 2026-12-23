@@ -142,15 +142,14 @@ export class Part2Page implements OnDestroy {
 			this.feedback.set([{ kind: 'info', text: 'Be sure to roll the ball and watch it carefully before you sketch.' }])
 			return
 		}
-		this.sketch.highlightId.set(null)
-		if (this.mode !== 'challenge') {
-			// Tutorial and Practice say nothing for now about whether the sketches match the motion.
+		if (this.mode === 'practice') {
+			// Practice: no match feedback. (Feedback about use of the drawing tools is still to come.)
 			this.sketch.modified.fill(false)
+			this.sketch.highlightId.set(null)
 			this.feedback.set([])
 			return
 		}
 
-		// Challenges: only say which graphs are right and whether all of them are
 		const sketch = this.sketch
 		const result: Feedback = judge({
 			events: deriveMotionEvents(this.setup()),
@@ -159,6 +158,15 @@ export class Part2Page implements OnDestroy {
 		})
 		sketch.modified.fill(false)
 
+		if (this.mode === 'tutorial') {
+			// Tutorial: all match feedback, with the problem section highlighted
+			sketch.highlightId.set(result.highlightId)
+			this.feedback.set(result.messages)
+			return
+		}
+
+		// Challenges: only say which graphs are right and whether all of them are
+		sketch.highlightId.set(null)
 		const messages: FeedbackMessage[] = result.messages.filter(m => m.kind === 'kudos')
 		if (result.complete) {
 			const c = this.challenge()!
