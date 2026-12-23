@@ -108,8 +108,8 @@ export class SketchEditor {
 		{ id: 'line', label: 'Line' },
 		{ id: 'half', label: 'Half parabola' },
 		{ id: 'parab', label: 'Full parabola' },
-		{ id: 'free', label: 'Freehand curve' },
-		{ id: 'clip', label: 'Clip or restore a curve' }
+		{ id: 'clip', label: 'Clip or restore a curve' },
+		{ id: 'free', label: 'Freehand curve' }
 	]
 
 	protected readonly canDelete = computed(() => this.state().selected() !== null)
@@ -180,8 +180,7 @@ export class SketchEditor {
 	protected deleteSelected() { this.state().removeSelected() }
 
 	protected clearAll() {
-		if (this.state().segments().length === 0) { return }
-		if (confirm('Delete ALL of your graphs?')) { this.state().clear() }
+		this.state().clear()
 	}
 
 	protected restoreSelected() {

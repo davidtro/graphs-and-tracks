@@ -1,11 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, OnDestroy, computed, inject, signal } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { ActivatedRoute, Router } from '@angular/router'
+import { combineLatest } from 'rxjs'
 import { Motion } from '../core/motion.model'
-import { MotionData } from '../core/types'
+import { MotionData, MotionSetup } from '../core/types'
+import { PART2_CHALLENGES } from './challenges'
 import { PART2_EXAMPLES } from './examples'
 import { buildDescription, deriveMotionEvents } from './motion-events'
 import { Feedback, FeedbackMessage, judge } from './sketch/checker'
 import { SketchEditor } from './sketch/sketch-editor'
 import { SketchState } from './sketch/sketch-state'
+import { Part2Progress } from './progress'
 import { TrackView } from './track-view'
 
 /** Seconds of real time the animation takes for the full 25 s of simulated motion */
@@ -31,6 +36,8 @@ export function positionAt(data: MotionData[], t: number): number {
 	return span === 0 ? data[hi].s : data[lo].s + (data[hi].s - data[lo].s) * (t - data[lo].t) / span
 }
 
+type Mode = 'tutorial' | 'practice' | 'challenge'
+
 @Component({
 	selector: 'gt-part2-page',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,22 +46,76 @@ export function positionAt(data: MotionData[], t: number): number {
 	styleUrl: './part2-page.scss'
 })
 export class Part2Page implements OnDestroy {
-	protected readonly examples = PART2_EXAMPLES
+	private readonly route = inject(ActivatedRoute)
+	private readonly router = inject(Router)
+	private readonly progress = inject(Part2Progress)
+
+	/** tutorial: full guidance; practice: no verbal description or detailed feedback; challenge: practice plus points */
+	protected readonly modeSignal = signal<Mode>(this.route.snapshot.data['mode'] ?? 'tutorial')
+	protected get mode(): Mode { return this.modeSignal() }
+
+	protected readonly setupsSignal = computed<MotionSetup[]>(() =>
+		this.modeSignal() === 'challenge' ? PART2_CHALLENGES.map(c => c.setup) : PART2_EXAMPLES)
+	protected get setups(): MotionSetup[] { return this.setupsSignal() }
 	protected readonly exampleIndex = signal(0)
 	protected readonly rolling = signal(false)
 	protected readonly hasRolled = signal(false)
 	private readonly rolledPosition = signal<number | null>(null)
 
-	protected readonly setup = computed(() => this.examples[this.exampleIndex()])
+	protected readonly setup = computed(() => this.setups[this.exampleIndex()])
 	protected readonly ballX = computed(() => this.rolledPosition() ?? this.setup().position)
 	protected readonly description = computed(() =>
 		buildDescription(deriveMotionEvents(this.setup())))
+
+	protected readonly challenge = computed(() =>
+		this.mode === 'challenge' ? PART2_CHALLENGES[this.exampleIndex()] : null)
+
+	protected readonly title = computed(() => {
+		switch (this.mode) {
+			case 'tutorial': return 'Welcome to Part II -- From Motion to Graphs'
+			case 'practice': return 'Practice'
+			default: {
+				const c = this.challenge()!
+				return `${c.name} (${c.points} points)`
+			}
+		}
+	})
+
+	protected readonly counter = computed(() => {
+		const n = this.exampleIndex() + 1
+		switch (this.mode) {
+			case 'tutorial': return `Tutorial Example ${n} of ${this.setups.length}`
+			case 'practice': return `Practice Example ${n} of ${this.setups.length}`
+			default: return `${this.challenge()!.name} of ${this.setups.length}`
+		}
+	})
+
+	constructor() {
+		combineLatest([this.route.data, this.route.paramMap])
+			.pipe(takeUntilDestroyed(inject(DestroyRef)))
+			.subscribe(([data, params]) => {
+				const mode: Mode = data['mode'] ?? 'tutorial'
+				this.modeSignal.set(mode)
+				if (mode === 'challenge') {
+					const index = PART2_CHALLENGES.findIndex(c => c.id === params.get('id'))
+					if (index < 0) {
+						void this.router.navigate(['/motion-to-graphs/challenges'])
+						return
+					}
+					this.apply(index)
+				} else {
+					this.apply(0)
+				}
+			})
+	}
 
 	private frame = 0
 	private resetTimer: ReturnType<typeof setTimeout> | undefined
 
 	protected previous() { this.select(this.exampleIndex() - 1) }
 	protected next() { this.select(this.exampleIndex() + 1) }
+
+	protected get detailed() { return this.mode === 'tutorial' }
 
 	protected readonly sketch = new SketchState()
 	protected readonly feedback = signal<FeedbackMessage[]>([])
@@ -64,6 +125,16 @@ export class Part2Page implements OnDestroy {
 	private sectionMode = false
 	/** Simulated time at which the ball currently stands */
 	private simTime = 0
+
+	/** Enter does the same as the "?" tool (but leaves buttons and fields to behave as usual). */
+	@HostListener('document:keydown', ['$event'])
+	protected onKey(event: KeyboardEvent) {
+		if (event.key !== 'Enter' || event.repeat) { return }
+		const target = event.target as HTMLElement | null
+		if (target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.closest('footer'))) { return }
+		event.preventDefault()
+		this.check()
+	}
 
 	/** The "?" tool */
 	protected check() {
@@ -78,8 +149,22 @@ export class Part2Page implements OnDestroy {
 			modified: [...sketch.modified] as [boolean, boolean, boolean]
 		})
 		sketch.modified.fill(false)
-		sketch.highlightId.set(result.highlightId)
-		this.feedback.set(result.messages)
+
+		if (this.detailed) {
+			sketch.highlightId.set(result.highlightId)
+			this.feedback.set(result.messages)
+			return
+		}
+
+		// Practice and challenges: only say which graphs are right, and whether everything is
+		sketch.highlightId.set(null)
+		const messages = result.messages.filter(m => m.kind === 'kudos' || m.kind === 'congrats')
+		if (!result.complete) {
+			messages.push({ kind: 'info', text: 'Your graphs are not all correct yet.' })
+		} else if (this.challenge() && this.progress.complete(this.challenge()!.id)) {
+			messages.push({ kind: 'congrats', text: `You earned ${this.challenge()!.points} points.` })
+		}
+		this.feedback.set(messages)
 	}
 
 	/**
@@ -157,8 +242,19 @@ export class Part2Page implements OnDestroy {
 	ngOnDestroy() { this.stopAnimation(); clearTimeout(this.holdTimer) }
 
 	private select(index: number) {
-		const clamped = Math.min(Math.max(index, 0), this.examples.length - 1)
+		const clamped = Math.min(Math.max(index, 0), this.setups.length - 1)
 		if (clamped === this.exampleIndex()) { return }
+
+		if (this.mode === 'challenge') {
+			// the route's id parameter drives the change (see the constructor)
+			void this.router.navigate(['/motion-to-graphs/challenges', PART2_CHALLENGES[clamped].id])
+		} else {
+			this.apply(clamped)
+		}
+	}
+
+	/** Moves to another example or challenge with a clean slate. */
+	private apply(index: number) {
 		this.stopAnimation()
 		this.rolledPosition.set(null)
 		this.rolling.set(false)
@@ -168,7 +264,7 @@ export class Part2Page implements OnDestroy {
 		this.feedback.set([])
 		this.sectionMode = false
 		this.simTime = 0
-		this.exampleIndex.set(clamped)
+		this.exampleIndex.set(index)
 	}
 
 	private stopAnimation() {

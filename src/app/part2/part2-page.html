@@ -1,27 +1,29 @@
 <section class="layout">
   <article class="card info">
-    <h2>From Motion to Graphs</h2>
+    <h2>{{ title() }}</h2>
 
     @if (!hasRolled()) {
-      <p class="sketch"><em>Sketch graphs of the motion.</em></p>
-      <p>
-        Press <strong>Roll Ball</strong> and <strong>watch the ball carefully</strong>.
-      </p>
+      <p class="lead">Sketch graphs of motion.</p>
+      <p>Press <strong>Roll Ball</strong> and watch the ball carefully.</p>
+      <p>Then click on the <strong>?</strong> icon for feedback, or simply press <strong>Enter</strong>.</p>
     } @else {
       <p>Press <strong>Roll Ball</strong> to see the motion again.</p>
-      <p class="description">{{ description() }}</p>
+      @if (detailed) {
+        <p class="description">{{ description() }}</p>
+      }
+      <p>Click on the <strong>?</strong> icon for feedback, or press <strong>Enter</strong>.</p>
     }
 
     <p class="hint">Hold <strong>Roll Ball</strong> down to roll one section at a time; click it to run to the end.</p>
 
     @for (m of feedback(); track $index) {
-      <p class="msg" class="msg" [class.kudos]="m.kind === 'kudos'" [class.congrats]="m.kind === 'congrats'" [class.problem]="m.kind === 'problem'" [class.suggest]="m.kind === 'suggest'">{{ m.text }}</p>
+      <p class="msg" [class.kudos]="m.kind === 'kudos'" [class.congrats]="m.kind === 'congrats'" [class.problem]="m.kind === 'problem'" [class.suggest]="m.kind === 'suggest'">{{ m.text }}</p>
     }
 
     <footer>
       <button type="button" (click)="previous()" [disabled]="exampleIndex() === 0">&#9664; Back</button>
-      <span>Example {{ exampleIndex() + 1 }} of {{ examples.length }}</span>
-      <button type="button" (click)="next()" [disabled]="exampleIndex() === examples.length - 1">Next &#9654;</button>
+      <span>{{ counter() }}</span>
+      <button type="button" (click)="next()" [disabled]="exampleIndex() === setups.length - 1">Next &#9654;</button>
     </footer>
   </article>
 
@@ -30,7 +32,7 @@
   </article>
 
   <article class="track-area">
-    <button type="button" class="roll" (pointerdown)="pressStart($event)" (pointerup)="pressEnd()" (pointercancel)="pressEnd()" (contextmenu)="$event.preventDefault()">Roll Ball</button>
+    <button type="button" class="roll" (pointerdown)="pressStart($event)" (pointerup)="pressEnd(); $any($event.currentTarget).blur()" (pointercancel)="pressEnd()" (contextmenu)="$event.preventDefault()">Roll Ball</button>
     <gt-track-view
       [posts]="setup().posts"
       [initialPosition]="setup().position"

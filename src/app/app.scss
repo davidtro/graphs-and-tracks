@@ -7,7 +7,7 @@
 .toolbar {
   display: flex;
   flex: none;
-  background: var(--teal);
+  background: var(--part2);
   color: white;
   font-size: 18px;
   height: 34px;
@@ -21,10 +21,13 @@
     text-decoration: none;
     white-space: nowrap;
 
-    &:hover, &.active { background: rgba(255, 255, 255, .12); }
+    &:hover { background: rgba(255, 255, 255, .12); }
+    &.active { font-weight: 700; background: rgba(255, 255, 255, .16); }
   }
 
-  .brand svg { width: 22px; height: 22px; }
+  .spacer { flex: 1; }
+  svg { width: 22px; height: 22px; }
+  .brand { font-weight: 400; }
 }
 
 main {

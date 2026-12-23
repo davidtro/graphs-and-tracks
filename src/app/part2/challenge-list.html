@@ -1,0 +1,25 @@
+<section class="list">
+  <div class="columns">
+    @for (col of columns; track col.level) {
+      <div class="column" [class]="col.level">
+        <div class="badge">
+          <span class="name">{{ col.name }}</span>
+          <span class="stars" aria-hidden="true">
+            @for (on of col.stars; track $index) { <span>{{ on ? '★' : '☆' }}</span> }
+          </span>
+        </div>
+        <p class="points">{{ col.points }} points</p>
+        @for (c of col.challenges; track c.id) {
+          <a class="challenge" [class.done]="progress.isComplete(c.id)" [routerLink]="['/motion-to-graphs/challenges', c.id]">
+            {{ c.name }}@if (progress.isComplete(c.id)) { <span class="check" aria-label="completed"> ✓</span> }
+          </a>
+        }
+      </div>
+    }
+  </div>
+
+  <p class="total">
+    <label for="total">Total Points for Part II</label>
+    <output id="total">{{ progress.totalPoints() }}</output>
+  </p>
+</section>

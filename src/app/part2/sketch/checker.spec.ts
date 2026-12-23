@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { PART2_CHALLENGES } from '../challenges'
 import { PART2_EXAMPLES } from '../examples'
 import { MotionEvents, deriveMotionEvents } from '../motion-events'
 import { judge } from './checker'
@@ -62,6 +63,17 @@ const run = (graphs: Graphs, events: MotionEvents, modified: [boolean, boolean, 
 	judge({ events, graphs, modified: [...modified] as [boolean, boolean, boolean], random: () => 0 })
 
 const text = (f: ReturnType<typeof run>) => f.messages.map(m => m.text).join(' | ')
+
+describe('checker: perfect sketches for the challenges', () => {
+	PART2_CHALLENGES.forEach(c => {
+		it(`${c.name} is judged correct`, () => {
+			const events = deriveMotionEvents(c.setup)
+			const feedback = run(idealGraphs(events), events)
+			expect(feedback.correct, text(feedback)).toEqual([true, true, true])
+			expect(feedback.complete).toBe(true)
+		})
+	})
+})
 
 describe('checker: perfect sketches', () => {
 	PART2_EXAMPLES.forEach((setup, n) => {
