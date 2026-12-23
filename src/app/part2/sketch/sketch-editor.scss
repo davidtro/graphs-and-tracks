@@ -23,3 +23,5 @@ button:disabled { opacity: .4; cursor: default; }
 .clip { stroke-width: 6; opacity: .4; }
 .handle { fill: #fff; stroke-width: 2; pointer-events: none; }
 .handle.big { fill: rgba(255, 255, 255, .8); stroke-width: 3; }
+.canvas.cutting { cursor: none; }
+.cutcursor { stroke: crimson; stroke-width: 2; stroke-linecap: round; pointer-events: none; }

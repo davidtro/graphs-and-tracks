@@ -142,29 +142,11 @@ export class Part2Page implements OnDestroy {
 			this.feedback.set([{ kind: 'info', text: 'Be sure to roll the ball and watch it carefully before you sketch.' }])
 			return
 		}
-		const sketch = this.sketch
-		const result: Feedback = judge({
-			events: deriveMotionEvents(this.setup()),
-			graphs: [sketch.records(0), sketch.records(1), sketch.records(2)],
-			modified: [...sketch.modified] as [boolean, boolean, boolean]
-		})
-		sketch.modified.fill(false)
-
-		if (this.detailed) {
-			sketch.highlightId.set(result.highlightId)
-			this.feedback.set(result.messages)
-			return
-		}
-
-		// Practice and challenges: only say which graphs are right, and whether everything is
-		sketch.highlightId.set(null)
-		const messages = result.messages.filter(m => m.kind === 'kudos' || m.kind === 'congrats')
-		if (!result.complete) {
-			messages.push({ kind: 'info', text: 'Your graphs are not all correct yet.' })
-		} else if (this.challenge() && this.progress.complete(this.challenge()!.id)) {
-			messages.push({ kind: 'congrats', text: `You earned ${this.challenge()!.points} points.` })
-		}
-		this.feedback.set(messages)
+		// For now the program says nothing about whether the sketches match the motion.
+		// The checker (`judge`) is kept for a possible return of such feedback.
+		this.sketch.modified.fill(false)
+		this.sketch.highlightId.set(null)
+		this.feedback.set([])
 	}
 
 	/**

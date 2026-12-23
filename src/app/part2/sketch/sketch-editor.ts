@@ -74,6 +74,8 @@ export class SketchEditor {
 
 	protected readonly tool = signal<Tool>('line')
 	protected readonly drag = signal<Drag | null>(null)
+	/** Pointer position (SVG units) while the cutting tool is hovering over the s vs. t graph */
+	protected readonly hover = signal<{ x: number, y: number } | null>(null)
 
 	private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg')
 
@@ -174,6 +176,7 @@ export class SketchEditor {
 
 	protected choose(tool: Tool) {
 		this.tool.set(tool)
+		this.hover.set(null)
 		if (tool !== 'pointer' && tool !== 'clip') { this.state().select(null) }
 	}
 
@@ -233,14 +236,19 @@ export class SketchEditor {
 				state.select(hit?.id ?? null)
 				return
 			}
-			// Clip tool: first tap picks a curve, then drag along it
-			if (hit && hit.shape !== 'line' && hit.id !== state.selectedId()) {
+			// Clip tool (s vs. t graph only): a first click picks a curve; then a press beyond one of
+			// its end handles starts the cut, which is dragged back toward the curve.
+			this.hover.set(this.inClipArea(px) ? px : null)
+			if (hit && hit.axis === 0 && hit.shape !== 'line' && hit.id !== state.selectedId()) {
 				state.select(hit.id)
 				return
 			}
-			if (selected && selected.shape !== 'line') {
-				const t = this.fromSvg(px, selected.axis, true).t
-				this.drag.set({ mode: 'clip', id: selected.id, axis: selected.axis, from: t, to: t })
+			if (selected && selected.axis === 0 && selected.shape !== 'line' && this.inClipArea(px)) {
+				const t = this.fromSvg(px, 0, true).t
+				const [a, b] = rangeOf(selected)
+				if (t < a || t > b) {
+					this.drag.set({ mode: 'clip', id: selected.id, axis: 0, from: t, to: t })
+				}
 			}
 			return
 		}
@@ -258,9 +266,10 @@ export class SketchEditor {
 
 	protected onMove(event: PointerEvent) {
 		const drag = this.drag()
+		const px = this.toSvg(event)
+		if (this.tool() === 'clip') { this.hover.set(this.inClipArea(px) ? px : null) }
 		if (!drag) { return }
 
-		const px = this.toSvg(event)
 		const state = this.state()
 
 		switch (drag.mode) {
@@ -337,7 +346,15 @@ export class SketchEditor {
 		}
 	}
 
-	protected onCancel() { this.drag.set(null) }
+	protected onCancel() { this.drag.set(null); this.hover.set(null) }
+
+	protected onLeave() { this.hover.set(null) }
+
+	/** The cutting tool works on the s vs. t graph only */
+	private inClipArea(px: { x: number, y: number }): boolean {
+		const lay = this.lay()
+		return px.y >= lay.top[0] && px.y <= lay.bottom[0] && px.x >= X0 && px.x <= X0 + ABS * SX
+	}
 
 	// ------------------------------------------------------------------------------------------
 	// Helpers
