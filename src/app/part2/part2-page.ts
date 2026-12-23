@@ -142,11 +142,38 @@ export class Part2Page implements OnDestroy {
 			this.feedback.set([{ kind: 'info', text: 'Be sure to roll the ball and watch it carefully before you sketch.' }])
 			return
 		}
-		// For now the program says nothing about whether the sketches match the motion.
-		// The checker (`judge`) is kept for a possible return of such feedback.
-		this.sketch.modified.fill(false)
 		this.sketch.highlightId.set(null)
-		this.feedback.set([])
+		if (this.mode !== 'challenge') {
+			// Tutorial and Practice say nothing for now about whether the sketches match the motion.
+			this.sketch.modified.fill(false)
+			this.feedback.set([])
+			return
+		}
+
+		// Challenges: only say which graphs are right and whether all of them are
+		const sketch = this.sketch
+		const result: Feedback = judge({
+			events: deriveMotionEvents(this.setup()),
+			graphs: [sketch.records(0), sketch.records(1), sketch.records(2)],
+			modified: [...sketch.modified] as [boolean, boolean, boolean]
+		})
+		sketch.modified.fill(false)
+
+		const messages: FeedbackMessage[] = result.messages.filter(m => m.kind === 'kudos')
+		if (result.complete) {
+			const c = this.challenge()!
+			const first = this.progress.complete(c.id)
+			messages.push({
+				kind: 'congrats',
+				text: 'Congratulations!  Your graphs are qualitatively correct and consistent with each other.'
+					+ (first ? `  You have earned another ${c.points} points.` : '')
+			})
+			messages.push({
+				kind: 'info',
+				text: 'Select another Challenge with the Back and Next buttons, or go to the list by clicking on Challenges above.'
+			})
+		}
+		this.feedback.set(messages)
 	}
 
 	/**
