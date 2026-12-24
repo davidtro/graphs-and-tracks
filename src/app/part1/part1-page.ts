@@ -263,8 +263,14 @@ export class Part1Page implements OnDestroy {
 		this.check(UI_CONTROL.VELOCITY_SCALE)
 	}
 
-	protected selectGraph(type: DataType) {
+	/** Solid lines only show what the ball did on the graph being viewed: a new graph type starts empty (the dashed goal stays). */
+	private showGraph(type: DataType) {
+		if (type !== this.activeGraph()) { this.trials.set([]) }
 		this.activeGraph.set(type)
+	}
+
+	protected selectGraph(type: DataType) {
+		this.showGraph(type)
 		this.segmentIndex = undefined
 		if (this.rolling()) { this.endAnimation(false, true) } else { this.ballCm.set(this.position()) }
 		if (this.tabHint() === type) { this.tabHint.set(null) }
@@ -644,8 +650,8 @@ export class Part1Page implements OnDestroy {
 		this.clearHighlights()
 		for (const trigger of this.step?.triggers ?? []) {
 			switch (trigger) {
-				case UI_CONTROL.POSITION_GRAPH: this.activeGraph.set('s'); break
-				case UI_CONTROL.ACCELERATION_GRAPH: this.activeGraph.set('a'); break
+				case UI_CONTROL.POSITION_GRAPH: this.showGraph('s'); break
+				case UI_CONTROL.ACCELERATION_GRAPH: this.showGraph('a'); break
 				case UI_CONTROL.TUTORIAL_NEXT: this.nextStep(); break
 				case UI_CONTROL.TUTORIAL_NEXT_ON_ANIMATION_END: this.waitingForAnimationEnd = true; break
 			}
