@@ -1,0 +1,1 @@
+import{D as T,H as ge,it as v,q as kp}from"./main-IOHDSWQS.js";function w(t){t||(t=v(ge));let i=new T(e=>{if(t.destroyed){e.next();return}return t.onDestroy(e.next.bind(e))});return e=>e.pipe(kp(i))}export{w as t};
