@@ -19,7 +19,7 @@ export const DRAWING_INSTRUCTIONS: InstructionStep[] = [
 		lines: [
 			'1. **Click on a drawing icon** to select a line, or one of three kinds of curve: half parabola, full parabola, or free-hand curve. (The curves are segments of parabolas.)',
 			'2. **Move the pointer** into the drawing region.',
-			'3. **Press and hold down the button** as you drag the mouse (or your finger), then **release**. Editing handles appear on the segment. To hide the handles, click on the pointer icon.'
+			'3. **Press and hold down the button** as you drag the mouse (or your finger), then **release**. Editing handles appear on the segment. To hide the handles, click on an empty space.'
 		]
 	},
 	{
@@ -36,8 +36,7 @@ export const DRAWING_INSTRUCTIONS: InstructionStep[] = [
 		lines: [
 			'1. **Select a segment** by clicking on it.',
 			'2. **Press the Backspace (delete) key** to remove it.',
-			'3. **Alternatively,** use the **Delete** button above the graphs to delete the **selected segment**, or **Clear all** to delete all segments.',
-			'**CAUTION:** Clear all will eliminate ALL your graphs.'
+			'3. **Alternatively,** use the **Delete** button above the graphs to delete the **selected segment**, or **Clear all** to delete all segments.'
 		]
 	},
 	{
@@ -53,8 +52,7 @@ export const DRAWING_INSTRUCTIONS: InstructionStep[] = [
 	{
 		title: 'To get feedback',
 		lines: [
-			'Click on the **?** icon at any time, or press the **Enter** key.',
-			'We will analyze your graphs and suggest ways to make them conform to actual motions of the ball on the tracks. You will see such an example of motion when you go on to the **Tutorial**.'
+			'In the **Tutorial** on sketching graphs of position, velocity and acceleration, you can get feedback at any time by clicking on the **?** icon or pressing the **Enter** key.'
 		]
 	}
 ]

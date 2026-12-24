@@ -18,7 +18,7 @@
 	<button type="button" class="check" aria-label="Check my graphs" title="Check my graphs" (click)="check.emit()">?</button>
 </div>
 
-<svg #svg class="canvas" [class.cutting]="tool() === 'clip'" [attr.viewBox]="viewBox()" preserveAspectRatio="xMidYMid meet"
+<svg #svg class="canvas" [class.blank]="blank()" [class.cutting]="tool() === 'clip'" [attr.viewBox]="viewBox()" preserveAspectRatio="xMidYMid meet"
 	(pointerdown)="onDown($event)" (pointermove)="onMove($event)" (pointerup)="onUp($event)" (pointercancel)="onCancel()" (pointerleave)="onLeave()">
 	@for (a of axes; track a) {
 		@if (!blank()) {

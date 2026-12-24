@@ -24,6 +24,13 @@ interface Layout {
 	zero: number[]
 }
 
+/** The blank canvas of the instructions is one big graph whose limits are the edges of the canvas */
+function blankLayout(viewH: number): Layout {
+	const { min, max } = AXIS_LIMITS[0]
+	const sy = viewH / (max - min)
+	return { sy, top: [0, 0, 0], bottom: [viewH, viewH, viewH], zero: [max * sy, max * sy, max * sy] }
+}
+
 function layoutFor(viewH: number): Layout {
 	const panelH = (viewH - 2 * PANEL_GAP) / 3
 	const sy = (panelH - 16) / 90
@@ -99,7 +106,12 @@ export class SketchEditor {
 	}
 
 	protected readonly viewH = signal(440)
-	protected readonly lay = computed(() => layoutFor(this.viewH()))
+	protected readonly lay = computed(() => this.blank() ? blankLayout(this.viewH()) : layoutFor(this.viewH()))
+	/** Left edge and horizontal scale of the graphs (the blank canvas uses its whole width) */
+	private readonly ox = computed(() => this.blank() ? 0 : X0)
+	private readonly sx = computed(() => this.blank() ? VIEW_W / ABS : SX)
+	/** Everything is drawn in black on the blank canvas */
+	private colorOf(axis: Axis) { return this.blank() ? '#111' : COLORS[axis] }
 	protected readonly viewBox = computed(() => `0 0 ${VIEW_W} ${this.viewH()}`)
 	protected readonly axes: Axis[] = [0, 1, 2]
 	protected readonly labels = ['s', 'v', 'a']
@@ -132,7 +144,7 @@ export class SketchEditor {
 			id: seg.id,
 			axis: seg.axis,
 			path: this.pathOf(seg),
-			color: COLORS[seg.axis],
+			color: this.colorOf(seg.axis),
 			selected: seg.id === selected,
 			problem: seg.id === problem
 		}))
@@ -144,9 +156,9 @@ export class SketchEditor {
 		return handlesOf(sel).map(h => ({
 			kind: h.kind,
 			big: h.big,
-			x: X0 + h.t * SX,
+			x: this.ox() + h.t * this.sx(),
 			y: this.lay().zero[sel.axis] - h.y * this.lay().sy,
-			color: COLORS[sel.axis]
+			color: this.colorOf(sel.axis)
 		}))
 	})
 
@@ -157,10 +169,10 @@ export class SketchEditor {
 
 		if (drag.mode === 'create') {
 			const seg = this.createSegment(drag, 0)
-			return seg ? { path: this.pathOf(seg), color: COLORS[drag.axis] } : null
+			return seg ? { path: this.pathOf(seg), color: this.colorOf(drag.axis) } : null
 		}
 		if (drag.mode === 'free') {
-			return { path: this.polyline(drag.axis, drag.points), color: COLORS[drag.axis] }
+			return { path: this.polyline(drag.axis, drag.points), color: this.colorOf(drag.axis) }
 		}
 		return null
 	})
@@ -168,8 +180,8 @@ export class SketchEditor {
 	protected readonly clipHint = computed(() => {
 		const drag = this.drag()
 		if (!drag || drag.mode !== 'clip') { return null }
-		const y = this.lay().zero[drag.axis] - (drag.axis === 0 ? 30 : 0) * this.lay().sy
-		return { x1: X0 + drag.from * SX, x2: X0 + drag.to * SX, y, color: COLORS[drag.axis] }
+		const y = this.blank() ? (this.hover()?.y ?? this.viewH() / 2) : this.lay().zero[drag.axis] - (drag.axis === 0 ? 30 : 0) * this.lay().sy
+		return { x1: this.ox() + drag.from * this.sx(), x2: this.ox() + drag.to * this.sx(), y, color: this.colorOf(drag.axis) }
 	})
 
 	// ------------------------------------------------------------------------------------------
@@ -262,7 +274,7 @@ export class SketchEditor {
 			return
 		}
 
-		const start = state.snapPoint(pt, axis)
+		const start = this.snapP(pt, axis)
 		this.drag.set({ mode: 'create', tool, axis, start, current: start })
 	}
 
@@ -277,7 +289,7 @@ export class SketchEditor {
 		switch (drag.mode) {
 			case 'create': {
 				const pt = this.fromSvg(px, drag.axis, true)
-				const t = state.snapTime(pt.t)
+				const t = this.snapT(pt.t)
 				const limits = AXIS_LIMITS[drag.axis]
 				this.drag.set({ ...drag, current: { t, y: clamp(pt.y, limits.min, limits.max) } })
 				break
@@ -355,18 +367,26 @@ export class SketchEditor {
 	/** The cutting tool works on the s vs. t graph only */
 	private inClipArea(px: { x: number, y: number }): boolean {
 		const lay = this.lay()
-		return px.y >= lay.top[0] && px.y <= lay.bottom[0] && px.x >= X0 && px.x <= X0 + ABS * SX
+		return px.y >= lay.top[0] && px.y <= lay.bottom[0] && px.x >= this.ox() && px.x <= this.ox() + ABS * this.sx()
 	}
 
 	// ------------------------------------------------------------------------------------------
 	// Helpers
 	// ------------------------------------------------------------------------------------------
 
+	/** Snapping to tick marks and to other segments (not on the blank canvas, where end points are free) */
+	private snapT(t: number, excludeId?: number): number {
+		return this.blank() ? t : this.state().snapTime(t, excludeId)
+	}
+
+	private snapP(p: Pt, axis: Axis, excludeId?: number): Pt {
+		return this.blank() ? p : this.state().snapPoint(p, axis, excludeId)
+	}
+
 	private snapper(seg: Segment): Snapper {
-		const state = this.state()
 		return {
-			time: t => state.snapTime(t, seg.id),
-			point: p => state.snapPoint(p, seg.axis, seg.id)
+			time: t => this.snapT(t, seg.id),
+			point: p => this.snapP(p, seg.axis, seg.id)
 		}
 	}
 
@@ -386,7 +406,7 @@ export class SketchEditor {
 	}
 
 	private farEnough(a: Pt, b: Pt, shape: Shape) {
-		const dx = (b.t - a.t) * SX
+		const dx = (b.t - a.t) * this.sx()
 		const dy = (b.y - a.y) * this.lay().sy
 		if (Math.hypot(dx, dy) < MIN_DRAG_PX || (b.t - a.t) ** 2 + (b.y - a.y) ** 2 < MIN_DRAG2) { return false }
 		return shape === 'line' ? Math.abs(b.t - a.t) >= 1 : Math.abs(b.t - a.t) >= MIN_CURVE_WIDTH
@@ -395,10 +415,9 @@ export class SketchEditor {
 	/** Snaps the first and last point of a freehand stroke like any other end points */
 	private snapStroke(points: Pt[], axis: Axis): Pt[] {
 		if (points.length < 2) { return points }
-		const state = this.state()
 		const out = points.slice()
-		out[0] = state.snapPoint(out[0], axis)
-		out[out.length - 1] = state.snapPoint(out[out.length - 1], axis)
+		out[0] = this.snapP(out[0], axis)
+		out[out.length - 1] = this.snapP(out[out.length - 1], axis)
 		return out
 	}
 
@@ -408,7 +427,7 @@ export class SketchEditor {
 
 	private polyline(axis: Axis, points: Pt[]): string {
 		return points
-			.map((p, i) => `${i ? 'L' : 'M'}${(X0 + p.t * SX).toFixed(1)},${(this.lay().zero[axis] - p.y * this.lay().sy).toFixed(1)}`)
+			.map((p, i) => `${i ? 'L' : 'M'}${(this.ox() + p.t * this.sx()).toFixed(1)},${(this.lay().zero[axis] - p.y * this.lay().sy).toFixed(1)}`)
 			.join(' ')
 	}
 
@@ -421,13 +440,14 @@ export class SketchEditor {
 	}
 
 	private axisAt(y: number): Axis {
+		if (this.blank()) { return 0 }
 		const { top, bottom } = this.lay()
 		return y < (bottom[0] + top[1]) / 2 ? 0 : (y < (bottom[1] + top[2]) / 2 ? 1 : 2)
 	}
 
 	/** SVG point → reference units of a graph; with `free` the point may lie beyond the graph's limits */
 	private fromSvg(px: { x: number, y: number }, axis: Axis, free = false): Pt {
-		const t = (px.x - X0) / SX
+		const t = (px.x - this.ox()) / this.sx()
 		const y = (this.lay().zero[axis] - px.y) / this.lay().sy
 		if (free) { return { t: clamp(t, 0, ABS), y } }
 		const limits = AXIS_LIMITS[axis]
@@ -437,7 +457,7 @@ export class SketchEditor {
 	private handleAt(seg: Segment, px: { x: number, y: number }): HandleKind | null {
 		let best: { kind: HandleKind, d: number } | null = null
 		for (const h of handlesOf(seg)) {
-			const d = Math.hypot(X0 + h.t * SX - px.x, this.lay().zero[seg.axis] - h.y * this.lay().sy - px.y)
+			const d = Math.hypot(this.ox() + h.t * this.sx() - px.x, this.lay().zero[seg.axis] - h.y * this.lay().sy - px.y)
 			// the big (move) handle wins ties because it sits among the small ones
 			if (d <= HANDLE_HIT_PX && (!best || d < best.d - (h.big ? 6 : 0))) { best = { kind: h.kind, d } }
 		}
@@ -461,7 +481,7 @@ export class SketchEditor {
 	}
 
 	private pixelDistance(seg: Segment, p: Pt): number {
-		const scaled = (q: Pt): Pt => ({ t: q.t * SX, y: q.y * this.lay().sy })
+		const scaled = (q: Pt): Pt => ({ t: q.t * this.sx(), y: q.y * this.lay().sy })
 		const points = samplePoints(seg, 40).map(scaled)
 		const target = scaled(p)
 		let best = Infinity
