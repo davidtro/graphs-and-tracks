@@ -327,7 +327,8 @@ export class Part1Page implements OnDestroy {
 
 		if (fresh) {
 			if (breakDown) { this.segmentIndex = 0 }
-			this.trials.update(old => (this.kind() === 'editor' ? [trial.data] : [...old.slice(-1), trial.data]))
+			// each roll starts from a clean graph: the goal (dashed) and only the motion being drawn now
+			this.trials.set([trial.data])
 			this.progressRatio.set(0)
 			this.motionDone.set(false)
 			this.fall.set(null)
