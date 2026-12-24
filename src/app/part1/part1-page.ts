@@ -333,10 +333,9 @@ export class Part1Page implements OnDestroy {
 			this.motionDone.set(false)
 			this.fall.set(null)
 			this.lastResult = undefined
-			if (this.goalMotion) {
-				// a completed challenge can still be tried again, with hints; only new attempts are counted
+			if (this.goalMotion && !this.complete()) {
 				this.lastResult = this.goalMotion.evaluateTrial(trial)
-				if (!this.complete()) { this.attempts.update(n => n + 1) }
+				this.attempts.update(n => n + 1)
 			}
 		}
 
