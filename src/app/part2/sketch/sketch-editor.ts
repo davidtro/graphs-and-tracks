@@ -71,6 +71,8 @@ export class SketchEditor {
 	state = input.required<SketchState>()
 	/** Emitted when the student asks for feedback (the "?" tool) */
 	check = output<void>()
+	/** A blank canvas: no axes, tick marks or labels (used for the drawing instructions) */
+	blank = input(false)
 
 	protected readonly tool = signal<Tool>('line')
 	protected readonly drag = signal<Drag | null>(null)

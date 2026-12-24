@@ -18,9 +18,10 @@ export const routes: Routes = [
 	{ path: 'part1/about', loadComponent: about },
 
 	// Part II -- From Motion to Graphs
-	{ path: 'part2', pathMatch: 'full', redirectTo: 'part2/tutorial' },
+	{ path: 'part2', pathMatch: 'full', redirectTo: 'part2/instructions' },
+	{ path: 'part2/instructions', loadComponent: part2Page, data: { mode: 'instructions' } },
 	{ path: 'part2/tutorial', loadComponent: part2Page, data: { mode: 'tutorial' } },
-	{ path: 'part2/practice', loadComponent: part2Page, data: { mode: 'practice' } },
+	{ path: 'part2/practice', pathMatch: 'full', redirectTo: 'part2/challenges' },
 	{ path: 'part2/challenges', loadComponent: challengeList, data: { part: 2 } },
 	{ path: 'part2/challenges/:id', loadComponent: part2Page, data: { mode: 'challenge' } },
 	{ path: 'part2/about', loadComponent: about },
@@ -28,7 +29,7 @@ export const routes: Routes = [
 	// Addresses used by the earlier preview
 	{ path: 'motion-to-graphs', pathMatch: 'full', redirectTo: 'part2/tutorial' },
 	{ path: 'motion-to-graphs/tutorial', redirectTo: 'part2/tutorial' },
-	{ path: 'motion-to-graphs/practice', redirectTo: 'part2/practice' },
+	{ path: 'motion-to-graphs/practice', redirectTo: 'part2/challenges' },
 	{ path: 'motion-to-graphs/challenges', redirectTo: 'part2/challenges' },
 	{ path: 'motion-to-graphs/challenges/:id', redirectTo: 'part2/challenges/:id' },
 

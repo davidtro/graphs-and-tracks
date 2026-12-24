@@ -21,13 +21,15 @@
 <svg #svg class="canvas" [class.cutting]="tool() === 'clip'" [attr.viewBox]="viewBox()" preserveAspectRatio="xMidYMid meet"
 	(pointerdown)="onDown($event)" (pointermove)="onMove($event)" (pointerup)="onUp($event)" (pointercancel)="onCancel()" (pointerleave)="onLeave()">
 	@for (a of axes; track a) {
+		@if (!blank()) {
 		<rect class="panel" x="0" [attr.y]="lay().top[a]" width="600" [attr.height]="lay().bottom[a] - lay().top[a]" />
 		<line class="axis" [attr.x1]="x0" [attr.x2]="xEnd + 6" [attr.y1]="lay().zero[a]" [attr.y2]="lay().zero[a]" />
 		<line class="axis" [attr.x1]="x0" [attr.x2]="x0" [attr.y1]="lay().top[a] + 4" [attr.y2]="lay().bottom[a] - 2" />
 		<text class="label" [attr.fill]="colors[a]" x="14" [attr.y]="lay().top[a] + 20">{{ labels[a] }}</text>
 		<text class="tlabel" [attr.x]="xEnd + 10" [attr.y]="lay().zero[a] + 15">t</text>
+		}
 	}
-	@for (x of ticks(); track x) {
+	@for (x of blank() ? [] : ticks(); track x) {
 		@for (a of axes; track a) {
 			<line class="tick" [attr.x1]="x" [attr.x2]="x" [attr.y1]="lay().zero[a] - 4" [attr.y2]="lay().zero[a] + 4" />
 		}

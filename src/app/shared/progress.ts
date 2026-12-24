@@ -27,6 +27,16 @@ export class ChallengeProgress {
 		return true
 	}
 
+	/** Takes back the points of one challenge (used when the student asks for Help). Returns true if there were points to take back. */
+	reset(part: Part, id: string): boolean {
+		if (!this.isComplete(part, id)) { return false }
+		const next = new Set(this.done()[part])
+		next.delete(id)
+		this.done.update(all => ({ ...all, [part]: next }))
+		try { localStorage.setItem(keyOf(part), JSON.stringify([...next])) } catch { /* storage may be unavailable */ }
+		return true
+	}
+
 	private sum(part: Part) {
 		const done = this.done()[part]
 		return challengesOf(part).filter(c => done.has(c.id)).reduce((total, c) => total + c.points, 0)

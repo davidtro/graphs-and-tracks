@@ -1,35 +1,51 @@
-<section class="layout">
+<section class="layout" [class.instructions]="mode === 'instructions'">
   <article class="card info">
     <h2>{{ title() }}</h2>
 
-    @if (!hasRolled()) {
-      <p class="lead">Sketch graphs of motion.</p>
-      <p>Press <strong>Roll Ball</strong> and watch the ball carefully.</p>
-      <p>Then click on the <strong>?</strong> icon for feedback, or simply press <strong>Enter</strong>.</p>
-    } @else {
-      <p>Press <strong>Roll Ball</strong> to see the motion again.</p>
-      @if (detailed) {
-        <p class="description">{{ description() }}</p>
+    @if (mode === 'instructions') {
+      @for (line of step().lines; track $index) {
+        <p class="step">@for (piece of pieces(line); track $index) { @if (piece.bold) { <strong>{{ piece.text }}</strong> } @else { {{ piece.text }} } }</p>
       }
-    }
+      @if (exampleIndex() === lastIndex()) {
+        <p><a class="go" routerLink="/part2/tutorial">Go on to the Tutorial &#9654;</a></p>
+      }
+    } @else {
+      @if (!hasRolled()) {
+        <p class="lead">Sketch graphs of motion.</p>
+        <p>Press <strong>Roll Ball</strong> and watch the ball carefully.</p>
+        <p>Then click on the <strong>?</strong> icon for feedback, or simply press <strong>Enter</strong>.</p>
+      } @else {
+        <p>Press <strong>Roll Ball</strong> to see the motion again.</p>
+        @if (detailed) {
+          <p class="description">{{ description() }}</p>
+        }
+      }
 
-    <p class="hint">Hold <strong>Roll Ball</strong> down to roll one section at a time; click it to run to the end.</p>
+      <p class="hint">Hold <strong>Roll Ball</strong> down to roll one section at a time; click it to run to the end.</p>
+    }
 
     @for (m of feedback(); track $index) {
       <p class="msg" [class.kudos]="m.kind === 'kudos'" [class.congrats]="m.kind === 'congrats'" [class.problem]="m.kind === 'problem'" [class.suggest]="m.kind === 'suggest'">{{ m.text }}</p>
     }
 
+    @if (challenge()) {
+      <div class="help">
+        <button type="button" (click)="askHelp()" [disabled]="helped()">{{ helped() ? 'Help is on' : 'Help' }}</button>
+      </div>
+    }
+
     <footer>
       <button type="button" (click)="previous()" [disabled]="exampleIndex() === 0">&#9664; Back</button>
       <span>{{ counter() }}</span>
-      <button type="button" (click)="next()" [disabled]="exampleIndex() === setups.length - 1">Next &#9654;</button>
+      <button type="button" (click)="next()" [disabled]="exampleIndex() === lastIndex()">Next &#9654;</button>
     </footer>
   </article>
 
   <article class="card graphs">
-    <gt-sketch-editor [state]="sketch" (check)="check()" />
+    <gt-sketch-editor [state]="sketch" [blank]="mode === 'instructions'" (check)="check()" />
   </article>
 
+  @if (mode !== 'instructions') {
   <article class="track-area">
     <button type="button" class="roll" (pointerdown)="pressStart($event)" (pointerup)="pressEnd(); $any($event.currentTarget).blur()" (pointercancel)="pressEnd()" (contextmenu)="$event.preventDefault()">Roll Ball</button>
     <gt-track-view
@@ -38,4 +54,5 @@
       [initialVelocity]="setup().velocity"
       [ballX]="ballX()" />
   </article>
+  }
 </section>

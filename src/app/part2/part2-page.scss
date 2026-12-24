@@ -12,12 +12,19 @@
   min-height: 600px;
 }
 
+// the instructions have no track: the text panel takes the whole left column
+.layout.instructions {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'info graphs';
+}
+
 @media (max-width: 800px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     grid-template-areas: 'graphs' 'info' 'track';
     height: auto;
+    &.instructions { grid-template-rows: auto; grid-template-areas: 'graphs' 'info'; }
   }
   .graphs { height: 520px; }
 }
@@ -61,6 +68,26 @@
     &.kudos, &.congrats { border-color: #2eb82e; }
     &.problem { border-color: crimson; }
     &.suggest { border-color: #ff6b35; }
+  }
+
+  .step { margin-bottom: 10px; }
+
+  .go { color: #1c5fa8; font-weight: 700; text-decoration: none; &:hover { text-decoration: underline; } }
+
+  .help {
+    margin: 0 0 12px;
+    button {
+      border: 0;
+      border-radius: 3px;
+      background: dodgerblue;
+      color: white;
+      font: 700 14px Roboto, sans-serif;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      cursor: pointer;
+      &:hover:not(:disabled) { background: #1c7fe0; }
+      &:disabled { background: #8aa; cursor: default; }
+    }
   }
 
   .hint {
