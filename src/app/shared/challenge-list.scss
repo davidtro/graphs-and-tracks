@@ -1,4 +1,13 @@
-:host { display: block; background: white; min-height: 100%; }
+:host {
+  display: block;
+  // fill the whole page area, including the small gutter that <main> leaves around its content
+  margin: -6px;
+  padding: 6px;
+  min-height: calc(100% + 12px);
+  background: white;
+  &.part1 { background: #eee0e2; }
+  &.part2 { background: #efe7df; }
+}
 
 .list { padding: 36px 16px 24px; max-width: 1100px; margin: 0 auto; }
 

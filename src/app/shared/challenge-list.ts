@@ -7,6 +7,7 @@ import { ChallengeProgress } from './progress'
 /** The three columns of challenges, shared by Part I and Part II (the route says which). */
 @Component({
 	selector: 'gt-challenge-list',
+	host: { '[class.part1]': 'part === 1', '[class.part2]': 'part === 2' },
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [RouterLink],
 	templateUrl: './challenge-list.html',
