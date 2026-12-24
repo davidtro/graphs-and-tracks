@@ -123,7 +123,7 @@
     </div>
     <div class="row band s" [class.pulsing]="scaleHint() === 's'">
       <div class="label"><span class="long">Initial </span>Position</div>
-      <gt-scale [values]="positionValues" [value]="position()" (valueChange)="setPosition($event)" color="var(--position)" label="Initial position" [disabled]="rolling()" />
+      <gt-scale [values]="positionValues" [value]="position()" (valueChange)="setPosition($event)" (touched)="resetBall()" color="var(--position)" label="Initial position" [disabled]="rolling()" />
     </div>
     <div class="row band v" [class.pulsing]="scaleHint() === 'v'">
       <div class="label"><span class="long">Initial </span>Velocity</div>

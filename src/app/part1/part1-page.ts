@@ -226,8 +226,18 @@ export class Part1Page implements OnDestroy {
 		this.check(index === 0 ? UI_CONTROL.TRACK_POST_FIRST : UI_CONTROL.TRACK_POST_ANY)
 	}
 
+	/** Pressing the position scale brings the ball back to its starting place (also after it fell off the track) */
+	protected resetBall() {
+		if (this.rolling()) { return }
+		this.fall.set(null)
+		this.ballCm.set(this.position())
+		this.segmentIndex = undefined
+		this.motionDone.set(false)
+	}
+
 	protected setPosition(value: number) {
 		if (this.rolling()) { return }
+		this.fall.set(null)
 		this.position.set(value)
 		this.ballCm.set(value)
 		this.segmentIndex = undefined

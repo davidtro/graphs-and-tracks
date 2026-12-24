@@ -14,20 +14,19 @@ export interface TutorialStep extends Message {
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
 	{
-		title: 'Welcome to Graphs and Tracks!',
+		title: 'Welcome to Graphs and Tracks<br>Part I: From Graphs to Motion',
 		content: `
-			Your mission is to discover the motion of a rolling ball by using the
-			information provided in graphs of position, velocity and acceleration.
+			Your goal, using information in position, velocity and acceleration graphs,
+			is to set up an arrangement of tracks that will reproduce a given motion.
 		`
 	},
 	{
 		title: 'Motion graphs',
 		content: `
-			Try to recreate the motion by setting the initial conditions and adjusting the tracks.
-			<br>
-			When you are successful, your graph will match the challenge graph.
+			Try to recreate the motion described in the graphs by setting the initial conditions and adjusting the tracks.
+			When successful, your graph will match the challenge graph.
 			<br> <br>
-			Click on the <b class="b">ROLL BALL</b> button.
+			Click on the <b class="b">ROLL BALL</b> button to start.
 		`,
 		requires: [UI_CONTROL.ROLL_BUTTON],
 		triggers: [UI_CONTROL.POSITION_GRAPH]
@@ -84,11 +83,8 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
 	{
 		title: 'Initial speed and direction',
 		content: `
-			In some challenge motions, the ball may already be moving at time t=0.
-			<br> <br>
-			Its initial velocity may be positive <span>(moving to the right)</span> 
-			or negative <span>(moving to the left)</span>, 
-			or zero <span>(at rest)</span>.
+			The initial velocity (at time t=0) may be positive <span>(moving to the right)</span>
+			or negative <span>(moving to the left)</span> or zero <span>(at rest)</span>.
 			<br> <br>
 			Use the <b class="v">Initial Velocity</b> scale to set the ball’s starting velocity.
 		`,
@@ -117,10 +113,9 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
 	{
 		title: 'Change the track setup',
 		content: `
-			Tap just above or below the top of a <b>post</b> to raise or lower it. <br> <br>
-			Or drag the top up or down to increase or decrease its <b>height</b>. <br> <br>
-			The <b>height</b> of each <b>post</b> is displayed at its base. <br> <br>
-			
+			Tap just above or below the top of a <b>post</b> to raise or lower it, or drag it up or down.
+			<br> <br>
+			The <b>height</b> of each <b>post</b> is displayed at its base.
 		`,
 		requires: [UI_CONTROL.TRACK_POST_ANY],
 		triggers: []
@@ -148,7 +143,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
 		triggers: []
 	},
 	{
-		title: 'Tutorial complete',
+		title: 'Part I Tutorial complete',
 		content: `
 			That’s it. Feel free to experiment in the Practice section,
 			or go directly to the Challenges list to pick your first one.

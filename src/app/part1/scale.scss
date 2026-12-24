@@ -23,9 +23,21 @@
   pointer-events: none;
 
   &.selected {
+    position: relative;
     color: var(--color);
     font-size: 20px;
     font-weight: 700;
+
+    // small triangles above and below the chosen value
+    &::before, &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      margin-left: -5px;
+      border: 5px solid transparent;
+    }
+    &::before { top: -3px; border-top-color: var(--color); }
+    &::after { bottom: -3px; border-bottom-color: var(--color); }
   }
 }
 

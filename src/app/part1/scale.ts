@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, model } from '@angular/core'
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, model, output } from '@angular/core'
 
 /**
  * A row of values (for example the starting positions 0, 50 … 500) from which one is chosen by tapping
@@ -27,6 +27,8 @@ export class Scale {
 	color = input('#333')
 	label = input('')
 	disabled = input(false)
+	/** Fires whenever the strip is pressed, even when the value does not change */
+	touched = output<void>()
 
 	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
 	private dragging = false
@@ -36,6 +38,7 @@ export class Scale {
 	protected down(event: PointerEvent) {
 		if (this.disabled() || (event.pointerType === 'mouse' && event.button !== 0)) { return }
 		this.dragging = true
+		this.touched.emit()
 		;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
 		this.pick(event)
 	}
