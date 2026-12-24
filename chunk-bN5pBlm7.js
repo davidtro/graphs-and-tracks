@@ -1,0 +1,1 @@
+import{D as T,K as kp,V as ge,rt as v}from"./main-WVK74L7Z.js";function w(t){t||(t=v(ge));let i=new T(e=>{if(t.destroyed){e.next();return}return t.onDestroy(e.next.bind(e))});return e=>e.pipe(kp(i))}export{w as t};
