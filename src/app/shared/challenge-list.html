@@ -10,8 +10,8 @@
         </div>
         <p class="points">{{ col.points }} points</p>
         @for (c of col.challenges; track c.id) {
-          <a class="challenge" [class.done]="progress.isComplete(c.id)" [routerLink]="['/part2/challenges', c.id]">
-            {{ c.name }}@if (progress.isComplete(c.id)) { <span class="check" aria-label="completed"> ✓</span> }
+          <a class="challenge" [class.done]="progress.isComplete(part, c.id)" [routerLink]="['/part' + part, 'challenges', c.id]">
+            {{ c.name }}@if (progress.isComplete(part, c.id)) { <span class="check" aria-label="completed"> ✓</span> }
           </a>
         }
       </div>
@@ -19,7 +19,7 @@
   </div>
 
   <p class="total">
-    <label for="total">Total Points for Part II</label>
-    <output id="total">{{ progress.totalPoints() }}</output>
+    <label for="total">Total Points for Part {{ partName }}</label>
+    <output id="total">{{ progress.totalPoints(part) }}</output>
   </p>
 </section>

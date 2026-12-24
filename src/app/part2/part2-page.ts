@@ -4,13 +4,13 @@ import { ActivatedRoute, Router } from '@angular/router'
 import { combineLatest } from 'rxjs'
 import { Motion } from '../core/motion.model'
 import { MotionData, MotionSetup } from '../core/types'
-import { PART2_CHALLENGES } from './challenges'
+import { PART2_CHALLENGES } from '../shared/challenges'
 import { PART2_EXAMPLES } from './examples'
 import { buildDescription, deriveMotionEvents } from './motion-events'
 import { Feedback, FeedbackMessage, judge } from './sketch/checker'
 import { SketchEditor } from './sketch/sketch-editor'
 import { SketchState } from './sketch/sketch-state'
-import { Part2Progress } from './progress'
+import { ChallengeProgress } from '../shared/progress'
 import { TrackView } from './track-view'
 
 /** Seconds of real time the animation takes for the full 25 s of simulated motion */
@@ -48,7 +48,7 @@ type Mode = 'tutorial' | 'practice' | 'challenge'
 export class Part2Page implements OnDestroy {
 	private readonly route = inject(ActivatedRoute)
 	private readonly router = inject(Router)
-	private readonly progress = inject(Part2Progress)
+	private readonly progress = inject(ChallengeProgress)
 
 	/** tutorial: full guidance; practice: no verbal description or detailed feedback; challenge: practice plus points */
 	protected readonly modeSignal = signal<Mode>(this.route.snapshot.data['mode'] ?? 'tutorial')
@@ -170,7 +170,7 @@ export class Part2Page implements OnDestroy {
 		const messages: FeedbackMessage[] = result.messages.filter(m => m.kind === 'kudos')
 		if (result.complete) {
 			const c = this.challenge()!
-			const first = this.progress.complete(c.id)
+			const first = this.progress.complete(2, c.id)
 			messages.push({
 				kind: 'congrats',
 				text: 'Congratulations!  Your graphs are qualitatively correct and consistent with each other.'

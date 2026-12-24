@@ -2,6 +2,7 @@ import { Routes } from '@angular/router'
 
 const part2Page = () => import('./part2/part2-page').then(m => m.Part2Page)
 const part1Soon = () => import('./shell/part1-soon').then(m => m.Part1Soon)
+const challengeList = () => import('./shared/challenge-list').then(m => m.ChallengeList)
 const about = () => import('./shell/about').then(m => m.About)
 
 export const routes: Routes = [
@@ -10,14 +11,15 @@ export const routes: Routes = [
 	// Part I -- From Graphs to Motion (still being moved into this app)
 	{ path: 'part1/tutorial', loadComponent: part1Soon, data: { section: 'Tutorial' } },
 	{ path: 'part1/practice', loadComponent: part1Soon, data: { section: 'Practice' } },
-	{ path: 'part1/challenges', loadComponent: part1Soon, data: { section: 'Challenges' } },
+	{ path: 'part1/challenges', loadComponent: challengeList, data: { part: 1 } },
+	{ path: 'part1/challenges/:id', loadComponent: part1Soon, data: { section: 'Challenge' } },
 	{ path: 'part1/about', loadComponent: about },
 
 	// Part II -- From Motion to Graphs
 	{ path: 'part2', pathMatch: 'full', redirectTo: 'part2/tutorial' },
 	{ path: 'part2/tutorial', loadComponent: part2Page, data: { mode: 'tutorial' } },
 	{ path: 'part2/practice', loadComponent: part2Page, data: { mode: 'practice' } },
-	{ path: 'part2/challenges', loadComponent: () => import('./part2/challenge-list').then(m => m.Part2ChallengeList) },
+	{ path: 'part2/challenges', loadComponent: challengeList, data: { part: 2 } },
 	{ path: 'part2/challenges/:id', loadComponent: part2Page, data: { mode: 'challenge' } },
 	{ path: 'part2/about', loadComponent: about },
 

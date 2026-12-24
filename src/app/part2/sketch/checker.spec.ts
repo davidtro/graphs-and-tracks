@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { PART2_CHALLENGES } from '../challenges'
+import { PART2_CHALLENGES } from '../../shared/challenges'
 import { PART2_EXAMPLES } from '../examples'
 import { MotionEvents, deriveMotionEvents } from '../motion-events'
 import { judge } from './checker'

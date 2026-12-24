@@ -1,0 +1,24 @@
+:host { display: block; background: #fff; min-height: 100%; }
+
+article {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #333;
+}
+
+h2 { margin: 0 0 16px; font-size: 24px; font-weight: 400; color: var(--teal); }
+h3 { margin: 28px 0 8px; font-size: 18px; font-weight: 500; color: var(--teal); }
+p { margin: 0 0 16px; }
+li { margin-bottom: 10px; }
+
+a {
+  color: var(--teal);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px dashed var(--teal);
+}
+
+.browserstack { margin-top: 24px; a { border-bottom: 0; } img { max-width: 60%; height: auto; } }

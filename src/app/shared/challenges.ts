@@ -3,7 +3,7 @@ import { CHALLENGES_EASY, CHALLENGES_HARD, CHALLENGES_INTERMEDIATE } from '../co
 
 export type Level = 'easy' | 'medium' | 'hard'
 
-export interface Part2Challenge {
+export interface Challenge {
 	id: string
 	name: string
 	level: Level
@@ -17,7 +17,7 @@ export const LEVELS: { level: Level, name: string, stars: number, points: number
 	{ level: 'hard', name: 'Hard', stars: 3, points: 50 }
 ]
 
-function fromPart1(list: typeof CHALLENGES_EASY, level: Level): Part2Challenge[] {
+function fromPart1(list: typeof CHALLENGES_EASY, level: Level): Challenge[] {
 	const points = LEVELS.find(l => l.level === level)!.points
 	return list.map(c => ({
 		id: c.id,
@@ -28,9 +28,17 @@ function fromPart1(list: typeof CHALLENGES_EASY, level: Level): Part2Challenge[]
 	}))
 }
 
-/** For now Part II uses the same 15 arrangements as Part I; a dedicated set will replace them. */
-export const PART2_CHALLENGES: Part2Challenge[] = [
+export const PART1_CHALLENGES: Challenge[] = [
 	...fromPart1(CHALLENGES_EASY, 'easy'),
 	...fromPart1(CHALLENGES_INTERMEDIATE, 'medium'),
 	...fromPart1(CHALLENGES_HARD, 'hard')
 ]
+
+/** For now Part II uses the same 15 arrangements as Part I; a dedicated set will replace them. */
+export const PART2_CHALLENGES: Challenge[] = PART1_CHALLENGES
+
+export type Part = 1 | 2
+
+export function challengesOf(part: Part): Challenge[] {
+	return part === 1 ? PART1_CHALLENGES : PART2_CHALLENGES
+}
