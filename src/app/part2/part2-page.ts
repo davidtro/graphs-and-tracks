@@ -4,7 +4,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { combineLatest } from 'rxjs'
 import { Motion } from '../core/motion.model'
 import { MotionData, MotionSetup } from '../core/types'
-import { PART2_CHALLENGES } from '../shared/challenges'
+import { Challenge, PART2_CHALLENGES } from '../shared/challenges'
+import { CustomChallenges } from '../part1/custom-challenges'
 import { PART2_EXAMPLES } from './examples'
 import { DRAWING_INSTRUCTIONS } from './instructions'
 import { buildDescription, deriveMotionEvents } from './motion-events'
@@ -50,6 +51,15 @@ export class Part2Page implements OnDestroy {
 	private readonly route = inject(ActivatedRoute)
 	private readonly router = inject(Router)
 	private readonly progress = inject(ChallengeProgress)
+	private readonly customs = inject(CustomChallenges)
+
+	/** The 15 standard challenges, followed by the student's own (made in Part I) */
+	protected readonly challenges = computed<Challenge[]>(() => [
+		...PART2_CHALLENGES,
+		...this.customs.list().map(c => ({
+			id: c.id, name: c.name, points: 0, setup: c.goal, level: (['easy', 'medium', 'hard'] as const)[c.difficulty]
+		}))
+	])
 
 	/**
 	 * instructions: how to use the drawing editor, on a blank canvas;
@@ -59,7 +69,7 @@ export class Part2Page implements OnDestroy {
 	protected get mode(): Mode { return this.modeSignal() }
 
 	protected readonly setupsSignal = computed<MotionSetup[]>(() =>
-		this.modeSignal() === 'challenge' ? PART2_CHALLENGES.map(c => c.setup) : PART2_EXAMPLES)
+		this.modeSignal() === 'challenge' ? this.challenges().map(c => c.setup) : PART2_EXAMPLES)
 	protected get setups(): MotionSetup[] { return this.setupsSignal() }
 	protected readonly exampleIndex = signal(0)
 	protected readonly rolling = signal(false)
@@ -80,7 +90,7 @@ export class Part2Page implements OnDestroy {
 		buildDescription(deriveMotionEvents(this.setup())))
 
 	protected readonly challenge = computed(() =>
-		this.mode === 'challenge' ? PART2_CHALLENGES[this.exampleIndex()] : null)
+		this.mode === 'challenge' ? this.challenges()[this.exampleIndex()] : null)
 
 	protected readonly title = computed(() => {
 		switch (this.mode) {
@@ -88,7 +98,7 @@ export class Part2Page implements OnDestroy {
 			case 'tutorial': return 'Welcome to Part II -- From Motion to Graphs'
 			default: {
 				const c = this.challenge()!
-				return `${c.name} (${c.points} points)`
+				return c.points ? `${c.name} (${c.points} points)` : c.name
 			}
 		}
 	})
@@ -98,7 +108,10 @@ export class Part2Page implements OnDestroy {
 		switch (this.mode) {
 			case 'instructions': return `Drawing Instructions ${n} of ${this.steps.length}`
 			case 'tutorial': return `Tutorial Example ${n} of ${this.setups.length}`
-			default: return `${this.challenge()!.name} of ${this.setups.length}`
+			default: {
+				const c = this.challenge()!
+				return c.points ? `${c.name} of ${PART2_CHALLENGES.length}` : `Your own challenge: ${c.name}`
+			}
 		}
 	})
 
@@ -109,7 +122,7 @@ export class Part2Page implements OnDestroy {
 				const mode: Mode = data['mode'] ?? 'instructions'
 				this.modeSignal.set(mode)
 				if (mode === 'challenge') {
-					const index = PART2_CHALLENGES.findIndex(c => c.id === params.get('id'))
+					const index = this.challenges().findIndex(c => c.id === params.get('id'))
 					if (index < 0) {
 						void this.router.navigate(['/part2/challenges'])
 						return
@@ -199,7 +212,7 @@ export class Part2Page implements OnDestroy {
 			messages.push({
 				kind: 'congrats',
 				text: 'Congratulations!  Your graphs are qualitatively correct and consistent with each other.'
-					+ (first ? `  You have earned another ${c.points} points.` : '')
+					+ (first && c.points ? `  You have earned another ${c.points} points.` : '')
 			})
 			messages.push({
 				kind: 'info',
@@ -289,7 +302,7 @@ export class Part2Page implements OnDestroy {
 
 		if (this.mode === 'challenge') {
 			// the route's id parameter drives the change (see the constructor)
-			void this.router.navigate(['/part2/challenges', PART2_CHALLENGES[clamped].id])
+			void this.router.navigate(['/part2/challenges', this.challenges()[clamped].id])
 		} else {
 			this.apply(clamped)
 		}

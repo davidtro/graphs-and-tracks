@@ -23,18 +23,16 @@
     <output id="total">{{ progress.totalPoints(part) }}</output>
   </p>
 
-  @if (part === 1) {
-    <div class="custom">
-      <h3>Your own challenges</h3>
-      <div class="tiles">
-        <a class="tile create" routerLink="/part1/challenges/new">+ Create your own challenge</a>
-        @for (c of customs(); track c.id) {
-          <a class="tile" [class]="'tile ' + levelClasses[c.difficulty]" [class.done]="c.complete" [routerLink]="['/part1/challenges', c.id]">
-            <b>{{ c.name }}</b>
-            <span>{{ levelNames[c.difficulty] }} {{ '★'.repeat(c.difficulty + 1) }}{{ '☆'.repeat(2 - c.difficulty) }}@if (c.complete) { ✓ }</span>
-          </a>
-        }
-      </div>
+  <div class="custom">
+    <h3>Your own challenges</h3>
+    <div class="tiles">
+      <a class="tile create" routerLink="/part1/challenges/new">+ Create your own challenge@if (part === 2) { (in Part I) }</a>
+      @for (c of customs(); track c.id) {
+        <a class="tile" [class]="'tile ' + levelClasses[c.difficulty]" [class.done]="part === 1 ? c.complete : progress.isComplete(2, c.id)" [routerLink]="['/part' + part + '/challenges', c.id]">
+          <b>{{ c.name }}</b>
+          <span>{{ levelNames[c.difficulty] }} {{ '★'.repeat(c.difficulty + 1) }}{{ '☆'.repeat(2 - c.difficulty) }}@if (part === 1 ? c.complete : progress.isComplete(2, c.id)) { ✓ }</span>
+        </a>
+      }
     </div>
-  }
+  </div>
 </section>
