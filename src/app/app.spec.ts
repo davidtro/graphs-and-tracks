@@ -7,7 +7,9 @@ import { routes } from './app.routes'
 async function create() {
 	await TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes)] }).compileComponents()
 	const fixture = TestBed.createComponent(App)
+	await TestBed.inject(Router).navigateByUrl('/')
 	await fixture.whenStable()
+	fixture.detectChanges()
 	return fixture
 }
 
