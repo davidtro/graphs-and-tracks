@@ -1,10 +1,12 @@
 @if (part(); as p) {
   <nav class="toolbar" [attr.data-part]="p">
-    <a class="brand" routerLink="/" title="Back to the title screen">
-      <img src="glyph-white.png" alt="" width="26" height="26">
-      <span class="long">Graphs and Tracks -- Part {{ p === 1 ? 'I' : 'II' }}</span>
-      <span class="short">Part {{ p === 1 ? 'I' : 'II' }}</span>
-    </a>
+    <div class="brand">
+      <a class="home" routerLink="/" title="Back to the title screen">
+        <img src="glyph-white.png" alt="" width="26" height="26">
+        <span class="name">Graphs and Tracks</span>
+      </a>
+      <span class="part"><span class="dash">--</span> Part {{ p === 1 ? 'I' : 'II' }}</span>
+    </div>
     <span class="spacer"></span>
     @if (p === 2) {
       <a routerLink="/part2/instructions" routerLinkActive="active">
