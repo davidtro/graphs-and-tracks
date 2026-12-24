@@ -1,0 +1,30 @@
+<svg #svg [attr.viewBox]="'0 0 ' + T.width + ' ' + T.height" preserveAspectRatio="xMidYMax meet" role="img"
+	aria-label="Track with six posts and a ball" [class.locked]="locked()">
+
+  @for (c of columns(); track c.i) {
+    @if (c.i > 0 && c.i < columns().length - 1) {
+      <rect class="post" [attr.x]="c.x - 5" [attr.y]="c.y" width="10" [attr.height]="baseY - c.y" />
+    }
+  }
+  <path class="track" [attr.d]="trackPath()" />
+  @if (preview()) { <path class="outline" [attr.d]="preview()" /> }
+
+  @if (rampOutline()) { <path class="ramp-error" [attr.d]="rampOutline()" /> }
+  @for (d of postOutlines(); track $index) { <path class="post-highlight" [attr.d]="d" /> }
+
+  @for (c of columns(); track c.i) {
+    <!-- touch target for raising, lowering or dragging the post -->
+    <rect class="hit" [attr.x]="c.x - 22" y="0" width="44" [attr.height]="baseY"
+      (pointerdown)="postDown($event, c.i)" (pointermove)="postMove($event)" (pointerup)="postUp($event)" (pointercancel)="postUp($event)" />
+    <g class="base" (pointerdown)="baseDown($event, c.i)">
+      <path [attr.transform]="'translate(' + (c.x - 15) + ',' + (baseY - 2) + ') scale(10)'" d="M0,.5 L.5,0 H2.5 L3,.5 V2 H0 Z" />
+      <text [attr.x]="c.x" [attr.y]="baseY + 14" text-anchor="middle">{{ c.h }}</text>
+    </g>
+  }
+
+  <g class="ball" [attr.transform]="'translate(' + centre().x + ',' + centre().y + ')'"
+    (pointerdown)="ballDown($event)" (pointermove)="ballMove($event)" (pointerup)="ballUp($event)" (pointercancel)="ballUp($event)">
+    <circle r="22" fill="transparent" />
+    <circle class="disc" [attr.r]="T.ballRadius - T.ballStroke" [attr.transform]="'rotate(' + rotation() + ')'" />
+  </g>
+</svg>

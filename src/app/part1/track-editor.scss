@@ -1,0 +1,20 @@
+:host { display: block; }
+
+svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+
+.post { fill: #333; }
+.track { fill: none; stroke: #333; stroke-width: 10; stroke-linejoin: round; }
+.outline { fill: none; stroke: #333; stroke-width: 10; stroke-linejoin: round; opacity: .3; stroke-dasharray: 8 6; }
+.hit { fill: transparent; cursor: ns-resize; }
+.locked .hit, .locked .ball { pointer-events: none; }
+
+.base { cursor: pointer;
+  path { fill: #333; }
+  text { fill: #fff; font: 500 16px 'Roboto Mono', monospace; pointer-events: none; }
+}
+
+.ball { cursor: grab; }
+.disc { fill: crimson; stroke: #800; stroke-width: 3; stroke-dasharray: 11 2; }
+
+.ramp-error { fill: rgba(255, 0, 0, .3); stroke: orange; stroke-width: 2; stroke-dasharray: 10 5; pointer-events: none; }
+.post-highlight { fill: #cfe; stroke: dodgerblue; stroke-width: 2; stroke-dasharray: 10 5; pointer-events: none; opacity: .85; }

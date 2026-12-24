@@ -1,0 +1,165 @@
+<div class="page">
+
+  <!-- ===================================================================== information card -->
+  <section class="card info" [class.tutorial]="kind() === 'tutorial'">
+    @switch (kind()) {
+
+      @case ('challenge') {
+        <header class="head">
+          <button type="button" class="arrow" aria-label="Previous challenge" [disabled]="index() <= 0" (click)="go(-1)"><span class="mi">chevron_left</span></button>
+          <h2>{{ current()?.name }}</h2>
+          <button type="button" class="arrow" aria-label="Next challenge" [disabled]="index() >= collection().length - 1" (click)="go(1)"><span class="mi">chevron_right</span></button>
+        </header>
+        <nav class="actions">
+          <a routerLink="/part1/challenges" title="Back to the challenges list"><span class="mi">keyboard_return</span> <span class="word">BACK</span></a>
+          <button type="button" [class.on]="hintsEnabled()" (click)="toggleHints()" [title]="hintsEnabled() ? 'Disable hint messages' : 'Enable hint messages'"><span class="mi">lightbulb_outline</span> <span class="word">HINTS</span></button>
+          <a routerLink="/part1/tutorial" title="Learn how to solve a challenge"><span class="mi">school</span> <span class="word">TUTORIAL</span></a>
+        </nav>
+
+        <div class="body">
+          <div class="statusbar">
+          <div class="status" [class.complete]="complete()">
+            <span class="mi">{{ complete() ? 'check' : 'not_interested' }}</span>
+            <span>{{ status }}</span>
+          </div>
+          <div class="bottom-actions">
+            <button type="button" (click)="retry()"><span class="mi">replay</span> Retry</button>
+            @if (current()?.custom) {
+              <button type="button" (click)="confirmingDelete.set(true)"><span class="mi">delete_forever</span> Delete</button>
+              <button type="button" (click)="openShare()"><span class="mi">share</span> Share</button>
+            }
+          </div>
+          </div>
+
+          @if (message(); as m) {
+            <div class="message" [class]="'message ' + m.type">
+              <b class="title"><span class="mi">{{ m.icon }}</span> <span [innerHTML]="m.title"></span></b>
+              <p [innerHTML]="m.content"></p>
+              <div class="message-actions">
+                @if (m.type === 'hint') {
+                  @if (canShowSolution()) { <button type="button" class="link" (click)="showSolution()">Show Solution</button> }
+                  <button type="button" class="button" (click)="clearHints()">Dismiss</button>
+                } @else if (m.type === 'success') {
+                  <button type="button" class="link" (click)="clearHints()">Dismiss</button>
+                  @if (index() < collection().length - 1) { <button type="button" class="link" (click)="go(1)">Next Challenge</button> }
+                  <a class="button" routerLink="/part1/challenges">Go To Challenges List</a>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('practice') {
+        <nav class="actions">
+          <a routerLink="/part1/challenges" title="Back to the challenges list"><span class="mi">keyboard_return</span> <span class="word">BACK</span></a>
+          <a routerLink="/part1/tutorial" title="Learn how to solve a challenge"><span class="mi">school</span> <span class="word">TUTORIAL</span></a>
+        </nav>
+        <div class="body">
+          <h3>Practice Mode</h3>
+          <p>Try making adjustments to the tracks. You can adjust the post heights either by clicking above or below the top of a <b>post</b>, or by dragging up or down.</p>
+          <p>Experiment with the scales of <b class="s">Initial Position</b> and <b class="v">Initial Velocity</b>.</p>
+        </div>
+      }
+
+      @case ('tutorial') {
+        <div class="body">
+          @if (message(); as m) {
+            <div class="message tutorial">
+              <b class="title"><span class="mi">{{ m.icon }}</span> <span [innerHTML]="m.title"></span></b>
+              <p [innerHTML]="m.content"></p>
+              @if (isFinalStep()) {
+                <p><a class="plain" routerLink="/part1/practice">Practice</a> &nbsp;|&nbsp; <a class="plain" routerLink="/part1/challenges">Challenges</a></p>
+              }
+            </div>
+          }
+        </div>
+        <footer class="message-actions tutorial-actions">
+          <button type="button" class="link" (click)="endTutorial()">End Tutorial</button>
+          @if (hasPrevious() && hasNext()) { <button type="button" class="button back" (click)="previousStep()"><span class="mi">chevron_left</span> Back</button> }
+          @if (hasNext()) { <button type="button" class="button" [disabled]="requires().length > 0" (click)="nextStep()">Next <span class="mi">chevron_right</span></button> }
+        </footer>
+      }
+
+      @case ('editor') {
+        <nav class="actions">
+          <a routerLink="/part1/challenges" title="Back to the challenges list"><span class="mi">keyboard_return</span> <span class="word">BACK</span></a>
+          <button type="button" [disabled]="!canSave()" (click)="save()" title="Save this track setup as a challenge"><span class="mi">save</span> <span class="word">SAVE</span></button>
+        </nav>
+        <div class="body editor">
+          <h3>Create Your Own Challenge</h3>
+          <p>Set up the track, initial position and initial velocity. Click <b>ROLL BALL</b> to see the motion, then name your challenge and choose its difficulty.</p>
+          <label class="field">Challenge name
+            <input type="text" maxlength="16" [value]="newName()" (input)="setName($event)" placeholder="Up to 16 characters">
+          </label>
+          <fieldset class="difficulty">
+            <legend>Difficulty</legend>
+            @for (d of [0, 1, 2]; track d) {
+              <label><input type="radio" name="difficulty" [checked]="newDifficulty() === d" (change)="newDifficulty.set($any(d))">
+                <span [class]="'level l' + d">{{ ['Easy', 'Medium', 'Hard'][d] }} <span class="stars">{{ '★'.repeat(d + 1) }}{{ '☆'.repeat(2 - d) }}</span></span></label>
+            }
+          </fieldset>
+          @if (!motionDone()) { <p class="note">Roll the ball once with this setup before saving.</p> }
+        </div>
+      }
+    }
+  </section>
+
+  <!-- ===================================================================== graphs -->
+  <gt-graphs-panel class="graphs" [goal]="showGoal()" [trials]="trials()" [progress]="progressRatio()"
+    [active]="activeGraph()" (activeChange)="selectGraph($event)" [hint]="tabHint()" />
+
+  <!-- ===================================================================== track -->
+  <section class="track" [class.rolling]="rolling()">
+    <div class="row track-row">
+      <div class="label roll-cell">
+        <button type="button" class="roll" [class.pulsing]="scaleHint() === 'b'"
+          (pointerdown)="rollDown($event)" (pointerup)="rollUp()" (pointercancel)="rollCancel()" (pointerleave)="rollCancel()"
+          (keydown)="rollKey($event)" (contextmenu)="$event.preventDefault()">ROLL<br class="br"> BALL</button>
+      </div>
+      <gt-track-editor class="editor-svg" [(posts)]="posts" [ballCm]="ballCm()" [locked]="rolling()"
+        [postHint]="postHint()" [rampHint]="rampHint()" [fall]="fall()"
+        (postEdited)="onPostEdited($event)" (ballMoved)="setPosition($event)" />
+    </div>
+    <div class="row band s" [class.pulsing]="scaleHint() === 's'">
+      <div class="label"><span class="long">Initial </span>Position</div>
+      <gt-scale [values]="positionValues" [value]="position()" (valueChange)="setPosition($event)" color="var(--position)" label="Initial position" [disabled]="rolling()" />
+    </div>
+    <div class="row band v" [class.pulsing]="scaleHint() === 'v'">
+      <div class="label"><span class="long">Initial </span>Velocity</div>
+      <gt-scale [values]="velocityValues" [value]="velocity()" (valueChange)="setVelocity($event)" color="var(--velocity)" label="Initial velocity" [disabled]="rolling()" />
+    </div>
+    @if (rolling()) { <div class="tapper" (click)="abort()" title="Tap to stop"></div> }
+  </section>
+</div>
+
+<!-- ===================================================================== dialogs -->
+@if (sharing()) {
+  <div class="backdrop" (click)="sharing.set(false)">
+    <div class="dialog" role="dialog" aria-label="Share challenge" (click)="$event.stopPropagation()">
+      <h3>Share Challenge</h3>
+      <p>Share this challenge and see if someone else can solve it! Here is the link for your challenge:</p>
+      <textarea #link rows="4" readonly [value]="shareLink()" (focus)="link.select()"></textarea>
+      <div class="dialog-actions">
+        <button type="button" class="primary" (click)="copyLink(link)"><span class="mi">content_copy</span> Copy Link</button>
+        <a class="button" [href]="mailto">Email</a>
+        @if (canNativeShare) { <button type="button" (click)="nativeShare()">Share…</button> }
+        <a class="button" [href]="tweet" target="_blank" rel="noopener">Twitter</a>
+        <a class="button" [href]="facebook" target="_blank" rel="noopener">Facebook</a>
+        <button type="button" (click)="sharing.set(false)">Close</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (confirmingDelete()) {
+  <div class="backdrop" (click)="confirmingDelete.set(false)">
+    <div class="dialog small" role="dialog" aria-label="Delete challenge" (click)="$event.stopPropagation()">
+      <h3><span class="mi">delete_forever</span> Delete challenge <b>{{ current()?.name }}</b>?</h3>
+      <div class="dialog-actions">
+        <button type="button" (click)="confirmingDelete.set(false)">Cancel</button>
+        <button type="button" class="primary danger" (click)="remove()">Delete</button>
+      </div>
+    </div>
+  </div>
+}

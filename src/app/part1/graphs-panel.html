@@ -1,0 +1,39 @@
+<div class="tabs" role="tablist">
+  @for (k of kinds; track k.type) {
+    <button type="button" role="tab" class="tab" [class]="'tab ' + k.type"
+      [class.active]="active() === k.type" [class.pulsing]="hint() === k.type && active() !== k.type"
+      [attr.aria-selected]="active() === k.type" (click)="select(k.type)">{{ k.name }}</button>
+  }
+</div>
+
+<div class="chart">
+  <svg [attr.width]="size().w" [attr.height]="size().h" [class]="active()">
+    <defs>
+      <clipPath [id]="clipId"><rect x="0" [attr.y]="-margin.top" [attr.width]="clipWidth()" [attr.height]="plot().h + margin.top + margin.bottom" /></clipPath>
+    </defs>
+    <g [attr.transform]="'translate(' + margin.left + ',' + margin.top + ')'">
+      <!-- axes -->
+      <line class="axis" x1="0" [attr.x2]="plot().w" [attr.y1]="axisY()" [attr.y2]="axisY()" />
+      <line class="axis" x1="0" x2="0" y1="0" [attr.y2]="plot().h" />
+      @for (t of xTicks(); track t.t) {
+        <line class="axis" [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="axisY()" [attr.y2]="axisY() + 6" />
+        <text class="tick" [attr.x]="t.x" [attr.y]="axisY() + 18" text-anchor="middle">{{ t.t }}</text>
+      }
+      @for (t of yTicks(); track t.v) {
+        <line class="axis" x1="-6" x2="0" [attr.y1]="t.y" [attr.y2]="t.y" />
+        <text class="tick" x="-9" [attr.y]="t.y + 4" text-anchor="end">{{ t.v }}</text>
+      }
+      <text class="unit" [attr.x]="plot().w" [attr.y]="axisY() - 6" text-anchor="end">Time (s)</text>
+      <text class="title" transform="rotate(-90)" x="0" y="-26">{{ kind().title }}</text>
+
+      @if (goalPath()) { <path class="line goal" [attr.d]="goalPath()" /> }
+      @for (p of trialPaths(); track $index; let last = $last) {
+        @if (last) {
+          <path class="line trial" [attr.d]="p" [attr.clip-path]="'url(#' + clipId + ')'" />
+        } @else {
+          <path class="line trial older" [attr.d]="p" />
+        }
+      }
+    </g>
+  </svg>
+</div>

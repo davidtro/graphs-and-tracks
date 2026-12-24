@@ -66,3 +66,20 @@
 @media (max-width: 560px) {
   .columns { grid-template-columns: 1fr; gap: 24px; }
 }
+
+.custom {
+  max-width: 860px;
+  margin: 28px auto 0;
+  padding: 0 16px 32px;
+  h3 { margin: 0 0 10px; font-size: 18px; font-weight: 500; color: var(--teal); text-align: center; }
+}
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.tile {
+  display: flex; flex-direction: column; gap: 2px; min-width: 150px; padding: 10px 14px;
+  background: #f0f0f0; color: #444; text-decoration: none; border-radius: 3px;
+  span { font-size: 14px; }
+  &:hover { background: #e6e6e6; }
+  &.easy span { color: #2e9e3a; } &.medium span { color: #ffa530; } &.hard span { color: #e8456b; }
+  &.done { background: #d7f3d7; }
+  &.create { justify-content: center; border: 2px dashed #bbb; background: #fff; color: #888; font-weight: 500; }
+}

@@ -1,0 +1,38 @@
+:host { display: flex; flex-direction: column; min-height: 0; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+
+.tabs { display: flex; justify-content: center; gap: 14px; padding: 8px 12px 0; flex: none; }
+
+.tab {
+  flex: 1;
+  max-width: 190px;
+  min-height: 34px;
+  border: 0;
+  background: #ececec;
+  font: 500 clamp(11px, 1.4vw, 16px) Roboto, sans-serif;
+  letter-spacing: .02em;
+  cursor: pointer;
+
+  &.s { color: var(--position); &.active { background: var(--position); } }
+  &.v { color: var(--velocity); &.active { background: var(--velocity); } }
+  &.a { color: var(--acceleration); &.active { background: var(--acceleration); } }
+  &.active { color: #fff; }
+  &:hover:not(.active) { background: #e0e0e0; }
+  &.pulsing { animation: pulse 1s ease-in-out infinite; }
+}
+
+@keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(30, 144, 255, .55); background: #cfe3ff; } }
+
+.chart { flex: 1; min-height: 140px; position: relative; overflow: hidden; }
+svg { position: absolute; inset: 0; }
+
+.axis { stroke: #000; stroke-width: 1; }
+.tick { font: 11px Roboto, sans-serif; fill: #000; }
+.unit { font: 11px Roboto, sans-serif; fill: #888; }
+.title { font: 11px Roboto, sans-serif; fill: #999; }
+
+.line { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg.s .line { stroke: var(--position); }
+svg.v .line { stroke: var(--velocity); }
+svg.a .line { stroke: var(--acceleration); }
+.goal { stroke-dasharray: 7 6; stroke-width: 2; }
+.older { opacity: .35; }

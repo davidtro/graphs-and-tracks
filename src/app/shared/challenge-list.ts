@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { ActivatedRoute, RouterLink } from '@angular/router'
 import { LEVELS, Part, challengesOf } from './challenges'
+import { CustomChallenges } from '../part1/custom-challenges'
 import { ChallengeProgress } from './progress'
 
 /** The three columns of challenges, shared by Part I and Part II (the route says which). */
@@ -13,6 +14,9 @@ import { ChallengeProgress } from './progress'
 })
 export class ChallengeList {
 	protected readonly progress = inject(ChallengeProgress)
+	protected readonly customs = inject(CustomChallenges).list
+	protected readonly levelNames = ['Easy', 'Medium', 'Hard']
+	protected readonly levelClasses = ['easy', 'medium', 'hard']
 	protected readonly part: Part = inject(ActivatedRoute).snapshot.data['part']
 	protected readonly partName = this.part === 1 ? 'I' : 'II'
 
