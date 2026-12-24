@@ -99,7 +99,7 @@ export class Part2Page implements OnDestroy {
 				if (mode === 'challenge') {
 					const index = PART2_CHALLENGES.findIndex(c => c.id === params.get('id'))
 					if (index < 0) {
-						void this.router.navigate(['/motion-to-graphs/challenges'])
+						void this.router.navigate(['/part2/challenges'])
 						return
 					}
 					this.apply(index)
@@ -264,7 +264,7 @@ export class Part2Page implements OnDestroy {
 
 		if (this.mode === 'challenge') {
 			// the route's id parameter drives the change (see the constructor)
-			void this.router.navigate(['/motion-to-graphs/challenges', PART2_CHALLENGES[clamped].id])
+			void this.router.navigate(['/part2/challenges', PART2_CHALLENGES[clamped].id])
 		} else {
 			this.apply(clamped)
 		}

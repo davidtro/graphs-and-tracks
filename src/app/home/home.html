@@ -1,0 +1,74 @@
+<header>
+  <h1>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18.5l6-6 4 4L22 7.9 20.6 6.5l-7.1 7.1-4-4L2 17z" fill="currentColor"/></svg>
+    Graphs and Tracks
+  </h1>
+  <p>A simulation designed for math and physics students to help develop
+    <br class="wide">an intuitive understanding of graphs of position, velocity and acceleration</p>
+</header>
+
+<div class="parts">
+
+  <section class="part one">
+    <h2>Part I -- From Graphs to Motion</h2>
+    <p class="blurb">Improve your understanding of motion by reading graphs and building a device for producing the motion represented.</p>
+
+    <!-- A static picture of a ramp; as an SVG it scales smoothly to any screen -->
+    <svg class="picture" viewBox="0 0 420 240" role="img" aria-label="A ball above a track that is level and then slopes upward">
+      <rect width="420" height="240" fill="#f8ffed" />
+      <rect x="6" y="14" width="78" height="26" rx="2" fill="#d6103c" />
+      <text x="45" y="32" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">ROLL BALL</text>
+      <circle cx="105" cy="100" r="9" fill="#d6103c" />
+      <path d="M24 130H210L400 110" fill="none" stroke="#333" stroke-width="9" stroke-linejoin="round" />
+      @for (p of [{x: 36, y: 130, n: '0'}, {x: 96, y: 130, n: '0'}, {x: 156, y: 130, n: '0'}, {x: 216, y: 129, n: '1'}, {x: 276, y: 123, n: '2'}, {x: 336, y: 117, n: '3'}]; track p.x) {
+        <rect [attr.x]="p.x - 6" [attr.y]="p.y" width="12" height="62" fill="#333" />
+        <rect [attr.x]="p.x - 10" y="182" width="20" height="22" rx="3" fill="#333" />
+        <text [attr.x]="p.x" y="198" text-anchor="middle" fill="#fff" font-family="'Roboto Mono', monospace" font-size="14">{{ p.n }}</text>
+      }
+      <line x1="30" y1="226" x2="95" y2="226" stroke="#555" /><text x="30" y="220" font-size="11" fill="#555">0</text>
+      <text x="100" y="230" font-size="11" fill="#555">+s</text>
+    </svg>
+
+    <nav class="links" aria-label="Part I sections">
+      @for (l of part1; track l.path) {
+        <a [routerLink]="l.path">
+          <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="l.icon" fill="currentColor"/></svg></span>
+          {{ l.label }}
+        </a>
+      }
+    </nav>
+  </section>
+
+  <section class="part two">
+    <h2>Part II -- From Motion to Graphs</h2>
+    <p class="blurb">Confirm your knowledge by observing motions and sketching their graphs of position, velocity and acceleration.</p>
+
+    <svg class="picture" viewBox="0 0 420 240" role="img" aria-label="A position versus time graph that rises and then falls">
+      <rect width="420" height="240" fill="#fff" />
+      <rect x="0" y="0" width="140" height="30" fill="#ff6b35" /><text x="70" y="21" text-anchor="middle" fill="#fff" font-weight="500" font-size="16">POSITION</text>
+      <rect x="146" y="0" width="134" height="30" fill="#ececec" /><text x="213" y="21" text-anchor="middle" fill="#2eb82e" font-weight="500" font-size="16">VELOCITY</text>
+      <rect x="286" y="0" width="134" height="30" fill="#ececec" /><text x="353" y="21" text-anchor="middle" fill="#6a9ac4" font-weight="500" font-size="16">ACCELERATION</text>
+      <g stroke="#000" stroke-width="1" fill="none"><path d="M50 56V200H360" /></g>
+      @for (t of [0, 5, 10, 15, 20, 25]; track t) {
+        <line [attr.x1]="50 + t * 12.4" [attr.x2]="50 + t * 12.4" y1="200" y2="205" stroke="#000" />
+        <text [attr.x]="50 + t * 12.4" y="219" text-anchor="middle" font-size="12">{{ t }}</text>
+      }
+      @for (s of [0, 100, 200, 300, 400, 500]; track s) {
+        <line x1="45" x2="50" [attr.y1]="200 - s * 0.32" [attr.y2]="200 - s * 0.32" stroke="#000" />
+        <text x="41" [attr.y]="204 - s * 0.32" text-anchor="end" font-size="12">{{ s }}</text>
+      }
+      <path [attr.d]="curve" fill="none" stroke="#ff6b35" stroke-width="3" stroke-linejoin="round" />
+      <text x="355" y="196" text-anchor="end" font-size="11" fill="#888">Time (s)</text>
+    </svg>
+
+    <nav class="links" aria-label="Part II sections">
+      @for (l of part2; track l.path) {
+        <a [routerLink]="l.path">
+          <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="l.icon" fill="currentColor"/></svg></span>
+          {{ l.label }}
+        </a>
+      }
+    </nav>
+  </section>
+
+</div>

@@ -10,7 +10,7 @@
         </div>
         <p class="points">{{ col.points }} points</p>
         @for (c of col.challenges; track c.id) {
-          <a class="challenge" [class.done]="progress.isComplete(c.id)" [routerLink]="['/motion-to-graphs/challenges', c.id]">
+          <a class="challenge" [class.done]="progress.isComplete(c.id)" [routerLink]="['/part2/challenges', c.id]">
             {{ c.name }}@if (progress.isComplete(c.id)) { <span class="check" aria-label="completed"> ✓</span> }
           </a>
         }

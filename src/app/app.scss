@@ -5,29 +5,48 @@
 }
 
 .toolbar {
+  --accent: #ff6b35;
   display: flex;
   flex: none;
-  background: var(--part2);
+  background: var(--accent);
   color: white;
   font-size: 18px;
-  height: 34px;
+  height: 38px;
 
-  a {
+  &[data-part='1'] { --accent: #d6103c; }
+  &[data-part='2'] { --accent: #ff6b35; }
+
+  a, button {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 0 16px;
+    padding: 0 14px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    font: inherit;
     color: inherit;
     text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
 
-    &:hover { background: rgba(255, 255, 255, .12); }
-    &.active { font-weight: 700; background: rgba(255, 255, 255, .16); }
+    // mouse-over: a lighter wash; selected section: a white underline and bold text
+    &:hover { background: rgba(255, 255, 255, .18); }
+    &.active { font-weight: 700; background: rgba(0, 0, 0, .12); border-bottom-color: white; }
   }
 
   .spacer { flex: 1; }
-  svg { width: 22px; height: 22px; }
+  svg { width: 22px; height: 22px; flex: none; }
   .brand { font-weight: 400; }
+  .short { display: none; }
+
+  // narrow screens: icons only, shorter brand
+  @media (max-width: 760px) {
+    .label { display: none; }
+    a, button { padding: 0 10px; }
+    .long { display: none; }
+    .short { display: inline; }
+  }
 }
 
 main {
@@ -35,4 +54,6 @@ main {
   min-height: 0;
   padding: 6px;
   overflow: auto;
+
+  &.home { padding: 0; }
 }
