@@ -142,7 +142,7 @@
       <textarea #link rows="4" readonly [value]="shareLink()" (focus)="link.select()"></textarea>
       <div class="dialog-actions">
         <button type="button" class="primary" (click)="copyLink(link)"><span class="mi">content_copy</span> Copy Link</button>
-        <a class="button" [href]="mailto">Email</a>
+        <a class="button" [href]="mailto" target="_blank" rel="noopener">Email</a>
         @if (canNativeShare) { <button type="button" (click)="nativeShare()">Share…</button> }
         <a class="button" [href]="tweet" target="_blank" rel="noopener">Twitter</a>
         <a class="button" [href]="facebook" target="_blank" rel="noopener">Facebook</a>
