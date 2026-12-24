@@ -226,6 +226,12 @@ export class Part1Page implements OnDestroy {
 		this.check(index === 0 ? UI_CONTROL.TRACK_POST_FIRST : UI_CONTROL.TRACK_POST_ANY)
 	}
 
+	/** The ball dropped out of sight: put it back at its starting place, so the track is never shown without a ball */
+	protected onFallEnded() {
+		this.fall.set(null)
+		this.ballCm.set(this.position())
+	}
+
 	/** Pressing the position scale brings the ball back to its starting place (also after it fell off the track) */
 	protected resetBall() {
 		if (this.rolling()) { return }

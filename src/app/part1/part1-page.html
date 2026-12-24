@@ -33,7 +33,7 @@
 
           @if (message(); as m) {
             <div class="message" [class]="'message ' + m.type">
-              <b class="title"><span class="mi">{{ m.icon }}</span> <span [innerHTML]="m.title"></span></b>
+              <b class="title">@if (m.type !== 'tutorial') { <span class="mi">{{ m.icon }}</span> } <span [innerHTML]="m.title"></span></b>
               <p [innerHTML]="m.content"></p>
               <div class="message-actions">
                 @if (m.type === 'hint') {
@@ -66,7 +66,7 @@
         <div class="body">
           @if (message(); as m) {
             <div class="message tutorial">
-              <b class="title"><span class="mi">{{ m.icon }}</span> <span [innerHTML]="m.title"></span></b>
+              <b class="title">@if (m.type !== 'tutorial') { <span class="mi">{{ m.icon }}</span> } <span [innerHTML]="m.title"></span></b>
               <p [innerHTML]="m.content"></p>
               @if (isFinalStep()) {
                 <p><a class="plain" routerLink="/part1/practice">Practice</a> &nbsp;|&nbsp; <a class="plain" routerLink="/part1/challenges">Challenges</a></p>
@@ -118,7 +118,7 @@
           (keydown)="rollKey($event)" (contextmenu)="$event.preventDefault()">ROLL<br class="br"> BALL</button>
       </div>
       <gt-track-editor class="editor-svg" [(posts)]="posts" [ballCm]="ballCm()" [locked]="rolling()"
-        [postHint]="postHint()" [rampHint]="rampHint()" [fall]="fall()"
+        [postHint]="postHint()" [rampHint]="rampHint()" [fall]="fall()" (fallEnded)="onFallEnded()"
         (postEdited)="onPostEdited($event)" (ballMoved)="setPosition($event)" />
     </div>
     <div class="row band s" [class.pulsing]="scaleHint() === 's'">

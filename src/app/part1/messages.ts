@@ -14,7 +14,7 @@ export interface TutorialStep extends Message {
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
 	{
-		title: 'Welcome to Graphs and Tracks<br>Part I: From Graphs to Motion',
+		title: 'Welcome to Part I -- From Graphs to Motion',
 		content: `
 			Your goal, using information in position, velocity and acceleration graphs,
 			is to set up an arrangement of tracks that will reproduce a given motion.

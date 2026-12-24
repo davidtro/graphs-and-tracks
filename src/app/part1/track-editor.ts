@@ -27,6 +27,8 @@ export class TrackEditor {
 	rampHint = input<number | null>(null)
 	/** Set to start the ball falling off the track */
 	fall = input<{ ramp: number, velocity: number, run: number } | null>(null)
+	/** Fires when the falling ball has dropped out of sight */
+	fallEnded = output<void>()
 
 	/** The user changed post `index` */
 	postEdited = output<number>()
@@ -191,7 +193,7 @@ export class TrackEditor {
 			y += vy
 			before = Date.now()
 			this.falling.set({ x, y })
-			if (y < TRACK.height + 200) { this.fallFrame = requestAnimationFrame(step) } else { this.fallFrame = 0 }
+			if (y < TRACK.height + 200) { this.fallFrame = requestAnimationFrame(step) } else { this.fallFrame = 0; this.fallEnded.emit() }
 		}
 		step()
 	}
