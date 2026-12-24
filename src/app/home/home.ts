@@ -1,5 +1,8 @@
 import { Component } from '@angular/core'
 import { RouterLink } from '@angular/router'
+import { MODE_NORMAL } from '../core/challenge-setups'
+import { Motion } from '../core/motion.model'
+import { TRACK, ballCentre, xOf, yOf } from '../part1/track-geometry'
 
 interface Link { label: string, path: string, icon: string }
 
@@ -23,16 +26,21 @@ export class Home {
 	protected readonly part1 = links('/part1')
 	protected readonly part2 = links('/part2')
 
-	/** Example position graph for the Part II picture: a parabola rising, then a straight line down */
+	/** The example shown in both pictures: posts 0,0,0,1,2,3, starting at 50 cm with velocity 30 cm/s */
+	private static readonly EXAMPLE = { position: 50, velocity: 30, posts: [0, 0, 0, 1, 2, 3] }
+
+	protected readonly track = (() => {
+		const posts = Home.EXAMPLE.posts
+		const heads = posts.map((h, i) => ({ i, h, x: xOf(i * TRACK.rampCm), y: yOf(h) }))
+		const path = `M${heads[0].x},${yOf(-1)} ` + heads.map(p => `L${p.x},${p.y}`).join(' ') + ` L${heads[5].x},${yOf(-1)}`
+		return { heads, path, base: yOf(-1), ball: ballCentre(posts, Home.EXAMPLE.position), startX: xOf(Home.EXAMPLE.position) }
+	})()
+
+	/** The position graph that this arrangement really produces */
 	protected readonly curve = (() => {
 		const x = (t: number) => 50 + t * 12.4
 		const y = (s: number) => 200 - s * 0.32
-		const pts: string[] = []
-		for (let t = 0; t <= 8; t += 0.5) {
-			const s = 50 + 200 * (1 - ((8 - t) / 8) ** 2)
-			pts.push(`${pts.length ? 'L' : 'M'}${x(t).toFixed(1)} ${y(s).toFixed(1)}`)
-		}
-		pts.push(`L${x(18).toFixed(1)} ${y(0).toFixed(1)}`)
-		return pts.join(' ')
+		const data = Motion.fromSetup(Home.EXAMPLE, MODE_NORMAL).data
+		return data.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)} ${y(p.s).toFixed(1)}`).join(' ')
 	})()
 }

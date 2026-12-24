@@ -1,6 +1,6 @@
 <header>
   <h1>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18.5l6-6 4 4L22 7.9 20.6 6.5l-7.1 7.1-4-4L2 17z" fill="currentColor"/></svg>
+    <img src="icon-128.png" alt="" width="48" height="48">
     Graphs and Tracks
   </h1>
   <p>A simulation designed for math and physics students to help develop
@@ -13,20 +13,22 @@
     <h2>Part I -- From Graphs to Motion</h2>
     <p class="blurb">Improve your understanding of motion by reading graphs and building a device for producing the motion represented.</p>
 
-    <!-- A static picture of a ramp; as an SVG it scales smoothly to any screen -->
-    <svg class="picture" viewBox="0 0 420 240" role="img" aria-label="A ball above a track that is level and then slopes upward">
-      <rect width="420" height="240" fill="#f8ffed" />
-      <rect x="6" y="14" width="78" height="26" rx="2" fill="#d6103c" />
-      <text x="45" y="32" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">ROLL BALL</text>
-      <circle cx="105" cy="100" r="9" fill="#d6103c" />
-      <path d="M24 130H210L400 110" fill="none" stroke="#333" stroke-width="9" stroke-linejoin="round" />
-      @for (p of [{x: 36, y: 130, n: '0'}, {x: 96, y: 130, n: '0'}, {x: 156, y: 130, n: '0'}, {x: 216, y: 129, n: '1'}, {x: 276, y: 123, n: '2'}, {x: 336, y: 117, n: '3'}]; track p.x) {
-        <rect [attr.x]="p.x - 6" [attr.y]="p.y" width="12" height="62" fill="#333" />
-        <rect [attr.x]="p.x - 10" y="182" width="20" height="22" rx="3" fill="#333" />
-        <text [attr.x]="p.x" y="198" text-anchor="middle" fill="#fff" font-family="'Roboto Mono', monospace" font-size="14">{{ p.n }}</text>
+    <!-- The track of the example [0,0,0,1,2,3] drawn with the program's own geometry; a vector picture scales to any screen -->
+    <svg class="picture" viewBox="0 -150 1100 630" role="img" aria-label="A ball resting on a track that is level and then slopes upward">
+      <rect x="0" y="-150" width="1100" height="630" fill="#f8ffed" />
+      <rect x="10" y="-135" width="190" height="62" rx="4" fill="#d6103c" />
+      <text x="105" y="-93" text-anchor="middle" fill="#fff" font-weight="700" font-size="30">ROLL BALL</text>
+      @for (p of track.heads; track p.i) {
+        @if (p.i > 0 && p.i < 5) { <rect [attr.x]="p.x - 5" [attr.y]="p.y" width="10" [attr.height]="track.base - p.y" fill="#333" /> }
       }
-      <line x1="30" y1="226" x2="95" y2="226" stroke="#555" /><text x="30" y="220" font-size="11" fill="#555">0</text>
-      <text x="100" y="230" font-size="11" fill="#555">+s</text>
+      <path [attr.d]="track.path" fill="none" stroke="#333" stroke-width="10" stroke-linejoin="round" />
+      @for (p of track.heads; track p.i) {
+        <path [attr.transform]="'translate(' + (p.x - 15) + ',' + (track.base - 2) + ') scale(10)'" d="M0,.5 L.5,0 H2.5 L3,.5 V2 H0 Z" fill="#333" />
+        <text [attr.x]="p.x" [attr.y]="track.base + 14" text-anchor="middle" fill="#fff" font-family="'Roboto Mono', monospace" font-weight="500" font-size="24">{{ p.h }}</text>
+      }
+      <circle [attr.cx]="track.ball.x" [attr.cy]="track.ball.y" r="13.5" fill="#d6103c" stroke="#800" stroke-width="3" stroke-dasharray="11 2" />
+      <path [attr.d]="'M' + track.startX + ' 358 H' + (track.startX + 120)" stroke="#c0309c" stroke-width="4" marker-end="url(#arrow)" />
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#c0309c" /></marker></defs>
     </svg>
 
     <nav class="links" aria-label="Part I sections">

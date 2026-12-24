@@ -25,6 +25,6 @@
   <g class="ball" [attr.transform]="'translate(' + centre().x + ',' + centre().y + ')'"
     (pointerdown)="ballDown($event)" (pointermove)="ballMove($event)" (pointerup)="ballUp($event)" (pointercancel)="ballUp($event)">
     <circle r="22" fill="transparent" />
-    <circle class="disc" [attr.r]="T.ballRadius - T.ballStroke" [attr.transform]="'rotate(' + rotation() + ')'" />
+    <circle class="disc" [attr.r]="T.ballRadius - T.ballStroke / 2" [attr.transform]="'rotate(' + rotation() + ')'" />
   </g>
 </svg>
