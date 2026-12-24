@@ -4,9 +4,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 const MARGIN_X = 50
 const TRACK_LENGTH = 500
 const RAMP_LENGTH = 100
-const BASE_Y = 196
-const HEIGHT_PER_POST_UNIT = 13  // posts up to 10 units tall must fit
-const MIN_POST_HEIGHT = 30
+const BASE_Y = 256
+const HEIGHT_PER_POST_UNIT = 20  // posts up to 10 units tall must fit, and the ball above the tallest one
+const MIN_POST_HEIGHT = 15      // a post of height 0 is only a stub
 const BALL_RADIUS = 10
 const TRACK_HALF_WIDTH = 5
 
@@ -34,6 +34,7 @@ export class TrackView {
 
 	protected readonly marginX = MARGIN_X
 	protected readonly baseY = BASE_Y
+	protected readonly viewHeight = BASE_Y + 48
 	protected readonly trackLength = TRACK_LENGTH
 	protected readonly radius = BALL_RADIUS - 2
 

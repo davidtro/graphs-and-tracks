@@ -1,4 +1,4 @@
-<svg viewBox="0 0 600 245" role="img" aria-label="Track with a rolling ball">
+<svg [attr.viewBox]="'0 0 600 ' + viewHeight" role="img" aria-label="Track with a rolling ball">
   <path class="track" [attr.d]="trackPath()" />
 
   @for (p of points(); track $index) {
@@ -16,18 +16,18 @@
 
   <!-- coordinate hint: 0 ──▶ +s, as in the original program -->
   <g class="axis-hint">
-    <text [attr.x]="marginX" y="232">0</text>
-    <line [attr.x1]="marginX + 12" y1="228" [attr.x2]="marginX + 52" y2="228" />
-    <path [attr.d]="'M' + (marginX + 52) + ',224 l6,4 l-6,4 z'" />
-    <text [attr.x]="marginX + 64" y="232">+s</text>
+    <text [attr.x]="marginX" [attr.y]="baseY + 36">0</text>
+    <line [attr.x1]="marginX + 12" [attr.y1]="baseY + 32" [attr.x2]="marginX + 52" [attr.y2]="baseY + 32" />
+    <path [attr.d]="'M' + (marginX + 52) + ',' + (baseY + 28) + ' l6,4 l-6,4 z'" />
+    <text [attr.x]="marginX + 64" [attr.y]="baseY + 36">+s</text>
   </g>
 
   <!-- initial velocity vector -->
   @if (arrow().visible) {
     <g class="v0">
-      <line [attr.x1]="arrow().x0" y1="214" [attr.x2]="arrow().x1" y2="214" />
-      <path [attr.d]="'M' + arrow().x1 + ',214 l' + (-8 * arrow().direction) + ',-5 v10 z'" />
-      <text [attr.x]="(arrow().x0 + arrow().x1) / 2" y="208" text-anchor="middle">v₀</text>
+      <line [attr.x1]="arrow().x0" [attr.y1]="baseY + 18" [attr.x2]="arrow().x1" [attr.y2]="baseY + 18" />
+      <path [attr.d]="'M' + arrow().x1 + ',' + (baseY + 18) + ' l' + (-8 * arrow().direction) + ',-5 v10 z'" />
+      <text [attr.x]="(arrow().x0 + arrow().x1) / 2" [attr.y]="baseY + 12" text-anchor="middle">v₀</text>
     </g>
   }
 </svg>

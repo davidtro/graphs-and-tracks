@@ -130,22 +130,23 @@
 
 .track-area {
   grid-area: track;
-  position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--track-area);
-  padding: 8px 0 6px;
+  padding: 6px 0 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
 }
 
 .roll {
-  position: absolute;
-  left: 0;
-  top: 40px;
+  // in its own row above the ramps, so that it never covers the ball or the top of the track
+  align-self: flex-start;
+  margin-bottom: 4px;
   border: 0;
   background: crimson;
   color: white;
-  font: 700 17px Roboto, sans-serif;
+  font: 700 clamp(13px, 1.5vw, 17px) Roboto, sans-serif;
   text-transform: uppercase;
-  padding: 8px 12px;
+  padding: .45em .75em;
   border-radius: 0 3px 3px 0;
   cursor: pointer;
   z-index: 1;
