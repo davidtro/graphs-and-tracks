@@ -315,7 +315,7 @@ const graphName = (axis: Axis) => `${SYMBOL[axis]} vs. t graph`
 const POSITION_MESSAGES: Partial<Record<ErrorCode, string>> = {
 	unknown: 'We aren\'t sure exactly what is wrong with your position graph.',
 	moving: 'Your graph shows the ball moving.',
-	zeroinitvel: 'Your graph shows the ball at rest at the beginning of this interval (slope of the curve is zero). Use the Clip tool to remove a piece of the curve.',
+	zeroinitvel: 'Your graph shows the ball at rest at the beginning of this interval (slope of the curve is zero). Select the curve and use the Clip tool to remove part of it.',
 	nonzeroinitvel: 'Your graph shows a non-zero velocity at the beginning of this interval.',
 	notmoving: 'Your graph suggests that the ball was not moving during this time interval.',
 	movingleft: 'You show the ball moving toward the left.',

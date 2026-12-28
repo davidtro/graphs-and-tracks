@@ -14,6 +14,11 @@
 export const ORD = 40
 export const ABS = 142
 export const Y_GAP = 36
+/**
+ * How far left of the vertical axis a segment may extend (a curve is drawn long and then clipped at the
+ * axis, so that it starts with a non-zero slope)
+ */
+export const T_MIN = -25
 /** Scale factor for slopes in graph records (the cT constant K) */
 export const K = 1000
 
@@ -23,7 +28,6 @@ export const SNAP_Y = 5
 
 /** Minimum squared drag distance for a segment to be created */
 export const MIN_DRAG2 = 16
-export const MIN_FREEHAND2 = 400
 
 export type Axis = 0 | 1 | 2
 export type Shape = 'line' | 'half' | 'parab'
@@ -188,51 +192,6 @@ export function recordsFor(segments: Segment[], axis: Axis): GraphRecord[] {
 		.filter(s => s.axis === axis)
 		.map(toRecord)
 		.sort((a, b) => a.ti - b.ti || a.tf - b.tf)
-}
-
-// ---------------------------------------------------------------------------------------------
-// Freehand curves
-// ---------------------------------------------------------------------------------------------
-
-/**
- * Turns a freehand stroke into a clipped full parabola, as the original program did: the stroke's
- * end points and its initial slope determine the parabola. Returns null for a stroke that is too short.
- */
-export function fitFreehand(points: Pt[], axis: Axis, id: number): Segment | null {
-	if (points.length < 2) { return null }
-
-	const a = points[0]
-	const b = points[points.length - 1]
-	if ((b.t - a.t) ** 2 + (b.y - a.y) ** 2 < MIN_FREEHAND2) { return null }
-	if (Math.abs(b.t - a.t) < 1) { return null }
-
-	// Initial slope from the first point that is far enough away horizontally (DX = 10)
-	const DX = 10
-	const farther = points.find(p => Math.abs(p.t - a.t) > DX) ?? b
-	const s0 = (farther.y - a.y) / (farther.t - a.t)
-
-	// Parabola y = a.y + s0·(t − a.t) + c·(t − a.t)² through b
-	const width = b.t - a.t
-	const c = ((b.y - a.y) - s0 * width) / (width * width)
-
-	// Nearly straight strokes become lines
-	if (Math.abs(c) * Math.abs(width) < 0.02) {
-		return { id, axis, shape: 'line', p0: { t: a.t, y: a.y }, p1: { t: b.t, y: b.y } }
-	}
-
-	// Full parabola: vertex at tv, endpoints of the unclipped curve at the same height
-	const tv = a.t - s0 / (2 * c)
-	const yv = a.y + s0 * (tv - a.t) + c * (tv - a.t) ** 2
-	const halfWidth = Math.max(Math.abs(a.t - tv), Math.abs(b.t - tv))
-	const yEnds = yv + c * halfWidth * halfWidth
-
-	// p0 is a corner at endpoint height, p1 the opposite corner at vertex height
-	return {
-		id, axis, shape: 'parab',
-		p0: { t: tv - halfWidth, y: yEnds },
-		p1: { t: tv + halfWidth, y: yv },
-		clip: [Math.min(a.t, b.t), Math.max(a.t, b.t)]
-	}
 }
 
 // ---------------------------------------------------------------------------------------------

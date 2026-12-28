@@ -12,7 +12,8 @@
   }
 
   <!-- the ball -->
-  <circle class="ball" [attr.cx]="ball().x" [attr.cy]="ball().y" [attr.r]="radius" />
+  <circle class="ball" [attr.cx]="ball().x" [attr.cy]="ball().y" [attr.r]="radius" [attr.stroke-dasharray]="dash"
+    [attr.transform]="'rotate(' + rotation() + ' ' + ball().x + ' ' + ball().y + ')'" />
 
   <!-- coordinate hint: 0 ──▶ +s, as in the original program -->
   <g class="axis-hint">

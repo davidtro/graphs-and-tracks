@@ -1,5 +1,5 @@
 import { computed, signal } from '@angular/core'
-import { ABS, AXIS_LIMITS, Axis, GraphRecord, Pt, SNAP_T, SNAP_Y, Segment, clamp, rangeOf, recordsFor, valueAt } from './geometry'
+import { ABS, AXIS_LIMITS, Axis, GraphRecord, Pt, SNAP_T, SNAP_Y, Segment, clamp, rangeOf, recordsFor, valueAt, T_MIN } from './geometry'
 
 /**
  * Everything the student has sketched, plus selection and "modified" bookkeeping.
@@ -104,7 +104,7 @@ export class SketchState {
 			}
 		}
 
-		return best ?? clamp(Math.round(t), 0, ABS)
+		return best ?? clamp(Math.round(t), T_MIN, ABS)
 	}
 
 	/** Snaps a point: time to ticks, and height to the end point of another segment in the same graph */

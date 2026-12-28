@@ -17,7 +17,7 @@ export const DRAWING_INSTRUCTIONS: InstructionStep[] = [
 	{
 		title: 'To create a segment',
 		lines: [
-			'1. **Click on a drawing icon** to select a line, or one of three kinds of curve: half parabola, full parabola, or free-hand curve. (The curves are segments of parabolas.)',
+			'1. **Click on a drawing icon** to select a line, or one of two kinds of curve: half parabola or full parabola. (The curves are segments of parabolas.)',
 			'2. **Move the pointer** into the drawing region.',
 			'3. **Press and hold down the button** as you drag the mouse (or your finger), then **release**. Editing handles appear on the segment. To hide the handles, click on an empty space.'
 		]

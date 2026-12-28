@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal, untracked } from '@angular/core'
 
 /** Drawing constants, in SVG units (1 unit = 1 cm along the track). */
 const MARGIN_X = 50
@@ -8,6 +8,7 @@ const BASE_Y = 256
 const HEIGHT_PER_POST_UNIT = 20  // posts up to 10 units tall must fit, and the ball above the tallest one
 const MIN_POST_HEIGHT = 15      // a post of height 0 is only a stub
 const BALL_RADIUS = 10
+const BALL_STROKE = 2
 const TRACK_HALF_WIDTH = 5
 
 /** Height of the track surface (in post units) at position x (cm), by linear interpolation between posts. */
@@ -36,7 +37,26 @@ export class TrackView {
 	protected readonly baseY = BASE_Y
 	protected readonly viewHeight = BASE_Y + 48
 	protected readonly trackLength = TRACK_LENGTH
-	protected readonly radius = BALL_RADIUS - 2
+	protected readonly radius = BALL_RADIUS - BALL_STROKE / 2
+	/** Dashes around the rim, as in Part I; they turn as the ball moves, so that it appears to roll */
+	protected readonly dash = '7.35 1.35'  // 6½ dashes around the rim, like Part I
+	protected readonly rotation = signal(0)
+	private last: { x: number, y: number } | null = null
+
+	constructor() {
+		effect(() => {
+			const c = this.ball()
+			untracked(() => {
+				if (this.last) {
+					// distance rolled along the track turns the ball by that much of its circumference
+					const dx = c.x - this.last.x
+					const along = Math.sign(dx || 1) * Math.hypot(dx, c.y - this.last.y)
+					this.rotation.update(r => (r + along / (2 * Math.PI * BALL_RADIUS) * 360) % 360)
+				}
+				this.last = c
+			})
+		})
+	}
 
 	protected readonly points = computed(() =>
 		this.posts().map((h, i) => ({

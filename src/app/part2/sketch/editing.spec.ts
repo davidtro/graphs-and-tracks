@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { clipSegment, dragHandle, moveSegment, restoreSegment } from './editing'
-import { Segment, rangeOf } from './geometry'
+import { Segment, T_MIN, rangeOf } from './geometry'
 
 const snap = { time: (t: number) => Math.round(t), point: (p: { t: number, y: number }) => ({ t: Math.round(p.t), y: p.y }) }
 
@@ -8,6 +8,24 @@ const parab: Segment = { id: 1, axis: 1, shape: 'parab', p0: { t: 20, y: 10 }, p
 const line: Segment = { id: 2, axis: 1, shape: 'line', p0: { t: 20, y: 0 }, p1: { t: 60, y: 10 } }
 
 describe('segment editing', () => {
+	it('lets a curve slide left of the axis, but only so far', () => {
+		const moved = moveSegment(parab, -30, 0, snap)
+		expect(moved.p0.t).toBe(-10)
+		expect(moveSegment(parab, -500, 0, snap).p0.t).toBe(T_MIN + 3)
+	})
+
+	it('cuts a curve at the axis that starts left of it', () => {
+		const half: Segment = { id: 3, axis: 0, shape: 'half', p0: { t: -15, y: 60 }, p1: { t: 60, y: 10 } }
+		const cut = clipSegment(half, -18, 0, snap)
+		expect(rangeOf(cut)).toEqual([0, 60])
+	})
+
+	it('a cut near the end still takes place when snapping would hide it', () => {
+		const half: Segment = { id: 3, axis: 0, shape: 'half', p0: { t: 0, y: 60 }, p1: { t: 60, y: 10 } }
+		const stuck = { ...snap, time: (t: number) => (t > 50 ? 60 : Math.round(t)) }   // another graph has a tick at 60
+		expect(rangeOf(clipSegment(half, 70, 54, stuck))).toEqual([0, 54])
+	})
+
 	it('moves a segment but keeps it on the graph', () => {
 		const moved = moveSegment(line, 30, 5, snap)
 		expect(moved.p0).toEqual({ t: 50, y: 5 })

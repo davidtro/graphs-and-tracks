@@ -1,9 +1,11 @@
-import { ABS, AXIS_LIMITS, HandleKind, Pt, Segment, clamp, domainOf, rangeOf } from './geometry'
+import { ABS, AXIS_LIMITS, HandleKind, Pt, Segment, T_MIN, clamp, domainOf, rangeOf } from './geometry'
 
 /** Time/height snapping supplied by the sketch state, so these functions stay pure and testable. */
 export interface Snapper {
 	time(t: number): number
 	point(p: Pt): Pt
+	/** Earliest time a segment may reach (left of the axis, so curves can be clipped there); default T_MIN */
+	tMin?: number
 }
 
 const MIN_WIDTH = 6
@@ -20,7 +22,7 @@ export function moveSegment(start: Segment, dt: number, dy: number, snap: Snappe
 		? snappedLo - rlo
 		: snappedHi - rhi
 
-	shift = clamp(shift, -lo, ABS - hi)
+	shift = clamp(shift, (snap.tMin ?? T_MIN) + 3 - lo, ABS - hi)
 
 	const limits = AXIS_LIMITS[start.axis]
 	const ys = [start.p0.y, start.p1.y]
@@ -81,7 +83,7 @@ export function clipSegment(seg: Segment, fromT: number, toT: number, snap: Snap
 
 	const [lo, hi] = domainOf(seg)
 	const [a, b] = rangeOf(seg)
-	const target = snap.time(clamp(toT, lo, hi))
+	let target = snap.time(clamp(toT, lo, hi))
 
 	let range: [number, number] = [a, b]
 
@@ -93,6 +95,13 @@ export function clipSegment(seg: Segment, fromT: number, toT: number, snap: Snap
 		range = [Math.min(target, a), b]
 	} else if (toT > b) {
 		range = [a, Math.max(target, b)]
+	}
+
+	// Snapping to another graph's time can swallow a short cut; the cut asked for still takes place
+	if (range[0] === a && range[1] === b && Math.abs(toT - (fromT < a ? a : b)) >= 1) {
+		target = Math.round(clamp(toT, lo, hi))
+		if (fromT < a && toT > a && toT < b) { range = [target, b] }
+		else if (fromT > b && toT > a && toT < b) { range = [a, target] }
 	}
 
 	if (range[1] - range[0] < MIN_WIDTH) { return seg }

@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core'
 import { clipSegment, dragHandle, moveSegment, restoreSegment, Snapper } from './editing'
 import {
-	ABS, AXIS_LIMITS, Axis, HandleKind, MIN_DRAG2, Pt, Segment, Shape, clamp, fitFreehand,
+	ABS, AXIS_LIMITS, Axis, HandleKind, MIN_DRAG2, T_MIN, Pt, Segment, Shape, clamp,
 	handlesOf, rangeOf, samplePoints
 } from './geometry'
 import { SketchState } from './sketch-state'
 
-export type Tool = 'pointer' | 'line' | 'half' | 'parab' | 'free' | 'clip'
+export type Tool = 'pointer' | 'line' | 'half' | 'parab' | 'clip'
 
 /** Display layout: reference units (see geometry.ts) → SVG units. The width is fixed; the height follows the space available. */
 const VIEW_W = 600
-const X0 = 44
+const X0 = 94
 const RIGHT_MARGIN = 34
 const SX = (VIEW_W - X0 - RIGHT_MARGIN) / ABS
 const PANEL_GAP = 8
@@ -48,7 +48,6 @@ const MIN_CURVE_WIDTH = 6
 
 type Drag =
 	| { mode: 'create', tool: Shape, axis: Axis, start: Pt, current: Pt }
-	| { mode: 'free', axis: Axis, points: Pt[] }
 	| { mode: 'move', id: number, start: Pt, original: Segment }
 	| { mode: 'handle', id: number, kind: HandleKind, original: Segment }
 	| { mode: 'clip', id: number, axis: Axis, from: number, to: number }
@@ -110,6 +109,8 @@ export class SketchEditor {
 	/** Left edge and horizontal scale of the graphs (the blank canvas uses its whole width) */
 	private readonly ox = computed(() => this.blank() ? 0 : X0)
 	private readonly sx = computed(() => this.blank() ? VIEW_W / ABS : SX)
+	/** Earliest time that can be drawn: curves may start left of the axis (the blank canvas has no room for that) */
+	private readonly tMin = computed(() => this.blank() ? 0 : T_MIN)
 	/** Everything is drawn in black on the blank canvas */
 	private colorOf(axis: Axis) { return this.blank() ? '#111' : COLORS[axis] }
 	protected readonly viewBox = computed(() => `0 0 ${VIEW_W} ${this.viewH()}`)
@@ -124,8 +125,7 @@ export class SketchEditor {
 		{ id: 'line', label: 'Line' },
 		{ id: 'half', label: 'Half parabola' },
 		{ id: 'parab', label: 'Full parabola' },
-		{ id: 'clip', label: 'Clip or restore a curve' },
-		{ id: 'free', label: 'Freehand curve' }
+		{ id: 'clip', label: 'Clip or restore a curve' }
 	]
 
 	protected readonly canDelete = computed(() => this.state().selected() !== null)
@@ -170,9 +170,6 @@ export class SketchEditor {
 		if (drag.mode === 'create') {
 			const seg = this.createSegment(drag, 0)
 			return seg ? { path: this.pathOf(seg), color: this.colorOf(drag.axis) } : null
-		}
-		if (drag.mode === 'free') {
-			return { path: this.polyline(drag.axis, drag.points), color: this.colorOf(drag.axis) }
 		}
 		return null
 	})
@@ -269,11 +266,6 @@ export class SketchEditor {
 
 		// Drawing tools
 		state.select(null)
-		if (tool === 'free') {
-			this.drag.set({ mode: 'free', axis, points: [pt] })
-			return
-		}
-
 		const start = this.snapP(pt, axis)
 		this.drag.set({ mode: 'create', tool, axis, start, current: start })
 	}
@@ -294,11 +286,6 @@ export class SketchEditor {
 				this.drag.set({ ...drag, current: { t, y: clamp(pt.y, limits.min, limits.max) } })
 				break
 			}
-			case 'free': {
-				const pt = this.fromSvg(px, drag.axis, true)
-				this.drag.set({ ...drag, points: [...drag.points, pt] })
-				break
-			}
 			case 'move': {
 				const pt = this.fromSvg(px, drag.original.axis, true)
 				const snapper = this.snapper(drag.original)
@@ -313,7 +300,7 @@ export class SketchEditor {
 			}
 			case 'clip': {
 				const pt = this.fromSvg(px, drag.axis, true)
-				this.drag.set({ ...drag, to: clamp(pt.t, 0, ABS) })
+				this.drag.set({ ...drag, to: clamp(pt.t, this.tMin(), ABS) })
 				break
 			}
 		}
@@ -330,15 +317,6 @@ export class SketchEditor {
 			case 'create': {
 				const seg = this.createSegment(drag, state.newId())
 				if (seg && this.farEnough(drag.start, drag.current, seg.shape)) {
-					state.add(seg)
-					state.select(seg.id)
-					this.tool.set('pointer')
-				}
-				break
-			}
-			case 'free': {
-				const seg = fitFreehand(this.snapStroke(drag.points, drag.axis), drag.axis, state.newId())
-				if (seg) {
 					state.add(seg)
 					state.select(seg.id)
 					this.tool.set('pointer')
@@ -367,7 +345,7 @@ export class SketchEditor {
 	/** The cutting tool works on the s vs. t graph only */
 	private inClipArea(px: { x: number, y: number }): boolean {
 		const lay = this.lay()
-		return px.y >= lay.top[0] && px.y <= lay.bottom[0] && px.x >= this.ox() && px.x <= this.ox() + ABS * this.sx()
+		return px.y >= lay.top[0] && px.y <= lay.bottom[0] && px.x >= this.ox() + this.tMin() * this.sx() && px.x <= this.ox() + ABS * this.sx()
 	}
 
 	// ------------------------------------------------------------------------------------------
@@ -386,7 +364,8 @@ export class SketchEditor {
 	private snapper(seg: Segment): Snapper {
 		return {
 			time: t => this.snapT(t, seg.id),
-			point: p => this.snapP(p, seg.axis, seg.id)
+			point: p => this.snapP(p, seg.axis, seg.id),
+			tMin: this.tMin()
 		}
 	}
 
@@ -410,15 +389,6 @@ export class SketchEditor {
 		const dy = (b.y - a.y) * this.lay().sy
 		if (Math.hypot(dx, dy) < MIN_DRAG_PX || (b.t - a.t) ** 2 + (b.y - a.y) ** 2 < MIN_DRAG2) { return false }
 		return shape === 'line' ? Math.abs(b.t - a.t) >= 1 : Math.abs(b.t - a.t) >= MIN_CURVE_WIDTH
-	}
-
-	/** Snaps the first and last point of a freehand stroke like any other end points */
-	private snapStroke(points: Pt[], axis: Axis): Pt[] {
-		if (points.length < 2) { return points }
-		const out = points.slice()
-		out[0] = this.snapP(out[0], axis)
-		out[out.length - 1] = this.snapP(out[out.length - 1], axis)
-		return out
 	}
 
 	private pathOf(seg: Segment): string {
@@ -449,9 +419,9 @@ export class SketchEditor {
 	private fromSvg(px: { x: number, y: number }, axis: Axis, free = false): Pt {
 		const t = (px.x - this.ox()) / this.sx()
 		const y = (this.lay().zero[axis] - px.y) / this.lay().sy
-		if (free) { return { t: clamp(t, 0, ABS), y } }
+		if (free) { return { t: clamp(t, this.tMin(), ABS), y } }
 		const limits = AXIS_LIMITS[axis]
-		return { t: clamp(t, 0, ABS), y: clamp(y, limits.min, limits.max) }
+		return { t: clamp(t, this.tMin(), ABS), y: clamp(y, limits.min, limits.max) }
 	}
 
 	private handleAt(seg: Segment, px: { x: number, y: number }): HandleKind | null {

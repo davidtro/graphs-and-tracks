@@ -20,10 +20,10 @@ svg { width: 100%; height: auto; display: block; overflow: visible; }
 }
 
 .ball {
-  fill: var(--ball);
-  stroke: #a50e2c;
-  stroke-width: 3;
-  stroke-dasharray: 4 3;
+  // same look as the ball of Part I: a crimson disc with a dashed rim that turns as it rolls
+  fill: crimson;
+  stroke: #800;
+  stroke-width: 2;
 }
 
 .axis-hint {
