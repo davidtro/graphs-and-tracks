@@ -12,7 +12,7 @@ describe('ChallengeProgress', () => {
 		expect(progress.complete(2, 'p2-1')).toBe(true)
 		expect(progress.complete(2, 'p2-1')).toBe(false)
 		expect(progress.complete(2, 'p2-6')).toBe(true)
-		expect(progress.complete(2, '11')).toBe(true)
+		expect(progress.complete(2, 'p2-11')).toBe(true)
 		expect(progress.totalPoints(2)).toBe(10 + 20 + 50)
 	})
 
