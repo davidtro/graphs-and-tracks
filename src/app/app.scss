@@ -42,12 +42,16 @@
   // only "Graphs and Tracks" is a link; "-- Part II" is a plain label with no mouse-over
   .brand .part { padding-right: 14px; white-space: nowrap; cursor: default; user-select: none; }
 
-  // narrow screens: icons only, shorter brand
-  @media (max-width: 760px) {
-    .label { display: none; }
-    a, button { padding: 0 10px; }
+  // phones in landscape and small tablets: shorter brand (icon and part only), so every button fits
+  @media (max-width: 1050px) {
     .brand .name, .brand .dash { display: none; }
     .brand .part { padding-left: 2px; padding-right: 8px; }
+  }
+
+  // narrow screens: icons only
+  @media (max-width: 840px) {
+    .label { display: none; }
+    a, button { padding: 0 10px; }
   }
 }
 
