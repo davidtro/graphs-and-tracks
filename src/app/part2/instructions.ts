@@ -36,7 +36,7 @@ export const DRAWING_INSTRUCTIONS: InstructionStep[] = [
 		lines: [
 			'1. **Select a segment** by clicking on it.',
 			'2. **Press the Backspace (delete) key** to remove it.',
-			'3. **Alternatively,** use the **Delete** button above the graphs to delete the **selected segment**, or **Clear all** to delete all segments.'
+			'3. **Alternatively,** use the **Delete** button to delete the **selected segment**, or **Clear all** to delete all segments.'
 		]
 	},
 	{
