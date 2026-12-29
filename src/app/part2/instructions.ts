@@ -45,8 +45,7 @@ export const DRAWING_INSTRUCTIONS: InstructionStep[] = [
 			'1. **Select a curved segment** by clicking near it.',
 			'2. **Click on the Clip/Restore icon** (a curve with a line through it) in the toolbox.',
 			'3. **Click and drag from** a point beyond the curve **to** a point within the curve. **Release** the button to clip. Drag from left to right or right to left.',
-			'4. To restore a clipped piece, **click on the icon**, then **click and drag** from a point within the curve to anywhere beyond it.',
-			'5. To restore an entire curve, **select** it and press the **Restore** button.'
+			'4. To restore a curve, **select** it and press the **Restore** button.'
 		]
 	},
 	{
