@@ -59,3 +59,37 @@ main {
 
   &.home { padding: 0; }
 }
+
+.install-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .35);
+}
+
+.install-help {
+  max-width: 420px;
+  margin: 16px;
+  padding: 20px 24px;
+  background: white;
+  border-radius: 6px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .3);
+  font-size: 16px;
+  line-height: 1.4;
+
+  h2 { margin: 0 0 10px; font-size: 20px; }
+  p { margin: 8px 0; }
+  button {
+    margin-top: 8px;
+    padding: 8px 22px;
+    border: 0;
+    border-radius: 4px;
+    background: #ff6b35;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+  }
+}

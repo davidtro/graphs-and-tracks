@@ -1,0 +1,13 @@
+{
+  "name": "Graphs and Tracks",
+  "short_name": "Graphs and Tracks",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E0EEED",
+  "theme_color": "#ff6b35",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

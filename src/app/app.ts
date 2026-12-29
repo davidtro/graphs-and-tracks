@@ -21,8 +21,15 @@ export class App {
 	})
 
 	protected readonly fullscreen = signal(false)
-	/** iPhones cannot show a web page full screen */
+	/** iPads and iPhones cannot show a web page full screen; there the app has to be added to the Home Screen */
 	protected readonly canMaximize = !!this.document.documentElement.requestFullscreen
+	/** Already running as an installed app (no browser bars to hide) */
+	private readonly installed = !!(globalThis.navigator as { standalone?: boolean }).standalone
+		|| !!globalThis.matchMedia?.('(display-mode: standalone)').matches
+	/** A touch device that cannot maximize: explain how to install the app instead */
+	protected readonly canInstallHint = !this.canMaximize && !this.installed
+		&& (globalThis.matchMedia?.('(pointer: coarse)').matches ?? false)
+	protected readonly showInstallHelp = signal(false)
 
 	constructor() {
 		this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(e => this.url.set(e.urlAfterRedirects))

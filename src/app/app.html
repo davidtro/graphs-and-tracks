@@ -44,8 +44,24 @@
         </svg>
         <span class="label">{{ fullscreen() ? 'Restore' : 'Maximize' }}</span>
       </button>
+    } @else if (canInstallHint) {
+      <button type="button" (click)="showInstallHelp.set(true)" aria-label="Full screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" fill="currentColor"/></svg>
+        <span class="label">Full screen</span>
+      </button>
     }
   </nav>
+  @if (showInstallHelp()) {
+    <div class="install-backdrop" (click)="showInstallHelp.set(false)">
+      <div class="install-help" role="dialog" aria-label="Full screen" (click)="$event.stopPropagation()">
+        <h2>To use Graphs and Tracks full screen</h2>
+        <p>Browsers on tablets cannot hide their toolbars, but you can add this app to your Home Screen. It then opens full screen, with no browser bars.</p>
+        <p><b>iPad or iPhone:</b> tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</p>
+        <p><b>Android:</b> open the browser menu, then choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+        <button type="button" (click)="showInstallHelp.set(false)">OK</button>
+      </div>
+    </div>
+  }
 }
 <main [class.home]="!part()">
   <router-outlet />
