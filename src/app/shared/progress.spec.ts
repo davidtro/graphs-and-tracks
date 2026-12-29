@@ -9,27 +9,27 @@ describe('ChallengeProgress', () => {
 	it('awards points once per challenge', () => {
 		const progress = TestBed.inject(ChallengeProgress)
 		expect(progress.totalPoints(2)).toBe(0)
-		expect(progress.complete(2, '1')).toBe(true)
-		expect(progress.complete(2, '1')).toBe(false)
-		expect(progress.complete(2, '6')).toBe(true)
+		expect(progress.complete(2, 'p2-1')).toBe(true)
+		expect(progress.complete(2, 'p2-1')).toBe(false)
+		expect(progress.complete(2, 'p2-6')).toBe(true)
 		expect(progress.complete(2, '11')).toBe(true)
 		expect(progress.totalPoints(2)).toBe(10 + 20 + 50)
 	})
 
 	it('takes back the points of a single challenge', () => {
 		const progress = TestBed.inject(ChallengeProgress)
-		progress.complete(2, '1')
-		progress.complete(2, '6')
-		expect(progress.reset(2, '1')).toBe(true)
-		expect(progress.reset(2, '1')).toBe(false)
+		progress.complete(2, 'p2-1')
+		progress.complete(2, 'p2-6')
+		expect(progress.reset(2, 'p2-1')).toBe(true)
+		expect(progress.reset(2, 'p2-1')).toBe(false)
 		expect(progress.totalPoints(2)).toBe(20)
-		expect(progress.complete(2, '1')).toBe(true)
+		expect(progress.complete(2, 'p2-1')).toBe(true)
 	})
 
 	it('remembers progress between visits', () => {
-		TestBed.inject(ChallengeProgress).complete(2, '2')
+		TestBed.inject(ChallengeProgress).complete(2, 'p2-2')
 		TestBed.resetTestingModule()
-		expect(TestBed.inject(ChallengeProgress).isComplete(2, '2')).toBe(true)
+		expect(TestBed.inject(ChallengeProgress).isComplete(2, 'p2-2')).toBe(true)
 	})
 
 	it('keeps the two parts apart', () => {
