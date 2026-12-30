@@ -72,6 +72,15 @@
 
   .step { margin-bottom: 10px; }
 
+  // short screens (tablets, phones in landscape): tighter text so Back / Next stay in view
+  @media (max-height: 800px) {
+    font-size: 15px;
+    line-height: 1.35;
+    h2 { margin-bottom: 8px; font-size: 19px; }
+    p { margin-bottom: 8px; }
+    .msg { padding: 4px 10px; }
+  }
+
   .go { color: #1c5fa8; font-weight: 700; text-decoration: none; &:hover { text-decoration: underline; } }
 
   .help {

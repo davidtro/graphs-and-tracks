@@ -74,6 +74,16 @@ export class Part2Page implements OnDestroy {
 	protected readonly exampleIndex = signal(0)
 	protected readonly rolling = signal(false)
 	protected readonly hasRolled = signal(false)
+	/** How many times the ball has been rolled, and how many times feedback has been asked for (across examples) */
+	private readonly rolls = signal(0)
+	protected readonly feedbackAsked = signal(0)
+	/** Once the student has used feedback, or rolled a couple of times, the how-to reminders go away to leave room */
+	protected readonly coached = computed(() => this.feedbackAsked() > 0 || this.rolls() >= 2)
+
+	private markRolled() {
+		this.hasRolled.set(true)
+		this.rolls.update(n => n + 1)
+	}
 	private readonly rolledPosition = signal<number | null>(null)
 
 	protected readonly steps = DRAWING_INSTRUCTIONS
@@ -188,6 +198,7 @@ export class Part2Page implements OnDestroy {
 			this.feedback.set([{ kind: 'info', text: 'Be sure to roll the ball and watch it carefully before you sketch.' }])
 			return
 		}
+		this.feedbackAsked.update(n => n + 1)
 		const sketch = this.sketch
 		const result: Feedback = judge({
 			events: deriveMotionEvents(this.setup()),
@@ -252,7 +263,7 @@ export class Part2Page implements OnDestroy {
 			this.held = false
 			cancelAnimationFrame(this.frame)
 			this.rolling.set(false)
-			this.hasRolled.set(true)
+			this.markRolled()
 		} else if (!this.rolling()) {
 			// a plain click ends one-section mode and carries on to the end of the run
 			const from = this.sectionMode ? this.simTime : 0
@@ -278,7 +289,7 @@ export class Part2Page implements OnDestroy {
 			if (t < endTime) {
 				this.frame = requestAnimationFrame(step)
 			} else if (reset) {
-				this.hasRolled.set(true)
+				this.markRolled()
 				this.resetTimer = setTimeout(() => {
 					this.simTime = 0
 					this.rolledPosition.set(null)
@@ -287,7 +298,7 @@ export class Part2Page implements OnDestroy {
 			} else {
 				// a section finished: the ball stays at its end
 				this.rolling.set(false)
-				this.hasRolled.set(true)
+				this.markRolled()
 			}
 		}
 

@@ -13,18 +13,24 @@
       @if (!hasRolled()) {
         <p>Press <strong>Roll Ball</strong> and watch the ball carefully.</p>
         <p>Then sketch graphs of the motion you observe.</p>
-        <p>For feedback, click on the <strong>?</strong> icon, or simply press <strong>Enter</strong>.</p>
+        @if (!feedbackAsked()) {
+          <p>For feedback, click on the <strong>?</strong> icon, or simply press <strong>Enter</strong>.</p>
+        }
       } @else {
         @if (detailed) {
           <p class="description">{{ description() }}</p>
-          <p>Use the sketch pad on the right to draw straight and curved lines to represent this motion.</p>
-          <p>Press <strong>Roll Ball</strong> to repeat the motion.</p>
+          @if (!coached()) {
+            <p>Use the sketch pad on the right to draw straight and curved lines to represent this motion.</p>
+            <p>Press <strong>Roll Ball</strong> to repeat the motion.</p>
+          }
         } @else {
           <p>Press <strong>Roll Ball</strong> to see the motion again.</p>
         }
       }
 
-      <p class="hint">Hold <strong>Roll Ball</strong> down to roll one section at a time; click it to run to the end.</p>
+      @if (!coached()) {
+        <p class="hint">Hold <strong>Roll Ball</strong> down to roll one section at a time; click it to run to the end.</p>
+      }
     }
 
     @for (m of feedback(); track $index) {
