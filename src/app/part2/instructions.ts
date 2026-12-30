@@ -10,7 +10,7 @@ export const DRAWING_INSTRUCTIONS: InstructionStep[] = [
 		title: 'Welcome to Part II -- From Motion to Graphs',
 		lines: [
 			'This program will give you practice sketching graphs of position, velocity and acceleration. We will show you simple examples of motion, and ask you to sketch the corresponding graphs.',
-			'You will be using the **drawing editor** on the right to sketch your graphs. Press **Next** to learn how it works. The canvas is blank here, so you can try each tool as you read.',
+			'You will be using the **sketch pad** on the right to sketch your graphs. Press **Next** to learn how it works. The canvas is blank here, so you can try each tool as you read.',
 			'The instructions cover how to: create a segment, edit a segment, delete a segment, clip or restore a curved segment, and get feedback.'
 		]
 	},
