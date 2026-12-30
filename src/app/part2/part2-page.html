@@ -15,9 +15,12 @@
         <p>Then sketch graphs of the motion you observe.</p>
         <p>For feedback, click on the <strong>?</strong> icon, or simply press <strong>Enter</strong>.</p>
       } @else {
-        <p>Press <strong>Roll Ball</strong> to see the motion again.</p>
         @if (detailed) {
           <p class="description">{{ description() }}</p>
+          <p>Use the sketch pad on the right to draw straight and curved lines to represent this motion.</p>
+          <p>Press <strong>Roll Ball</strong> to repeat the motion.</p>
+        } @else {
+          <p>Press <strong>Roll Ball</strong> to see the motion again.</p>
         }
       }
 
