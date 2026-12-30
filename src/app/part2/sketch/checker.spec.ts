@@ -39,7 +39,7 @@ function idealGraphs(events: MotionEvents): Graphs {
 			yf: Math.round(sec.end.s * POS),
 			slopeI: Math.round(sec.start.v * POS / ts * K),
 			slopeF: Math.round(sec.end.v * POS / ts * K),
-			curvature: Math.sign(a)
+			curvature: a * POS / (ts * ts) // second derivative, as in a real record
 		})
 		vs.push({
 			...base, axis: 1, shape: 'line',
@@ -162,6 +162,23 @@ describe('checker: feedback for mistakes', () => {
 		g[2][0] = { ...g[2][0], slopeI: 400, yf: g[2][0].yi + 20 }
 		const f = run(g, events1)
 		expect(text(f)).toContain('changing acceleration')
+	})
+
+	it('accepts a full parabola cut at, or very near, its vertex as starting from rest', () => {
+		const ev = deriveMotionEvents(PART2_EXAMPLES[1]) // starts at rest, speeds up
+		for (const offset of [0, 2, -2]) {
+			const g = idealGraphs(ev)
+			const x = g[0][0]
+			// the cut falls `offset` time units from the vertex: a small slope at the start
+			const slope = Math.round(x.curvature * offset * K)
+			g[0][0] = { ...x, slopeI: slope, slopeF: x.slopeF + slope }
+			expect(text(run(g, ev))).not.toContain('non-zero velocity')
+		}
+		// far from the vertex it still counts as moving at the start
+		const g = idealGraphs(ev)
+		const x = g[0][0]
+		g[0][0] = { ...x, slopeI: Math.round(x.curvature * 30 * K), slopeF: x.slopeF + Math.round(x.curvature * 30 * K) }
+		expect(text(run(g, ev))).toContain('non-zero velocity')
 	})
 
 	it('accepts a nearly horizontal velocity line for steady motion', () => {

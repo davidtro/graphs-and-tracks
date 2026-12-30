@@ -64,6 +64,14 @@ const isCurve = (r: GraphRecord) => r.shape !== 'line'
 const isFlat = (r: GraphRecord, eps: number) =>
 	Math.abs(r.slopeI) <= eps || (r.shape === 'line' && Math.abs(r.yf - r.yi) <= Y_EPS)
 
+/**
+ * A curve's slope at one end counts as zero if the end lies within the time tolerance of the vertex, i.e. the
+ * slope is no bigger than the curvature times T_EPS. (A full parabola cut at, or very near, its vertex must be
+ * accepted as a half parabola that starts or ends at rest.)
+ */
+const nearZeroSlope = (r: GraphRecord, slope: number) =>
+	Math.abs(slope) <= Math.abs(r.curvature) * T_EPS * K ? 0 : slope
+
 interface SectionInfo {
 	kind: MotionSection['kind']
 	/** velocity at the start and end of the section, and the acceleration throughout */
@@ -107,21 +115,23 @@ export function matchPosition(r: GraphRecord, s: SectionInfo): ErrorCode | null 
 
 		case 'speeding':
 			if (curve) {
-				if (r.slopeF * r.slopeI >= 0) {
-					if (Math.abs(r.slopeF) > Math.abs(r.slopeI)) {
-						if (r.slopeF * sign(s.v1) >= 0) {
-							if (v0 === 0) { return r.slopeI === 0 ? null : 'nonzeroinitvel' }
+				const si = v0 === 0 ? nearZeroSlope(r, r.slopeI) : r.slopeI // starts at rest: allow a cut near the vertex
+				const sf = r.slopeF
+				if (sf * si >= 0) {
+					if (Math.abs(sf) > Math.abs(si)) {
+						if (sf * sign(s.v1) >= 0) {
+							if (v0 === 0) { return si === 0 ? null : 'nonzeroinitvel' }
 							if (v0 > 0) {
-								if (r.slopeI > 0) { return null }
-								return r.slopeI === 0 ? 'zeroinitvel' : 'unknown'
+								if (si > 0) { return null }
+								return si === 0 ? 'zeroinitvel' : 'unknown'
 							}
-							if (r.slopeI < 0) { return null }
-							return r.slopeI === 0 ? 'zeroinitvel' : 'unknown'
+							if (si < 0) { return null }
+							return si === 0 ? 'zeroinitvel' : 'unknown'
 						}
-						if (r.slopeF < 0) { return 'toleftatend' }
-						return r.slopeF > 0 ? 'torightatend' : 'unknown'
+						if (sf < 0) { return 'toleftatend' }
+						return sf > 0 ? 'torightatend' : 'unknown'
 					}
-					return Math.abs(r.slopeF) < Math.abs(r.slopeI) ? 'slowingdown' : 'speednotchanging'
+					return Math.abs(sf) < Math.abs(si) ? 'slowingdown' : 'speednotchanging'
 				}
 				return 'turnsaround'
 			}
@@ -129,13 +139,15 @@ export function matchPosition(r: GraphRecord, s: SectionInfo): ErrorCode | null 
 
 		case 'slowing':
 			if (curve) {
-				if (r.slopeF * r.slopeI >= 0) {
-					if (Math.abs(r.slopeF) < Math.abs(r.slopeI)) {
-						if (r.slopeF * sign(s.v1) >= 0) { return null }
-						if (r.slopeF < 0) { return 'toleftatend' }
-						return r.slopeF > 0 ? 'torightatend' : 'unknown'
+				const si = r.slopeI
+				const sf = s.v1 === 0 ? nearZeroSlope(r, r.slopeF) : r.slopeF // ends at rest: allow a cut near the vertex
+				if (sf * si >= 0) {
+					if (Math.abs(sf) < Math.abs(si)) {
+						if (sf * sign(s.v1) >= 0) { return null }
+						if (sf < 0) { return 'toleftatend' }
+						return sf > 0 ? 'torightatend' : 'unknown'
 					}
-					return Math.abs(r.slopeF) > Math.abs(r.slopeI) ? 'speedingup' : 'speednotchanging'
+					return Math.abs(sf) > Math.abs(si) ? 'speedingup' : 'speednotchanging'
 				}
 				return 'turnsaround'
 			}
