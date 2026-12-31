@@ -100,7 +100,17 @@ export class SketchEditor {
 			update()
 			const observer = new ResizeObserver(update)
 			observer.observe(el)
-			destroyRef.onDestroy(() => observer.disconnect())
+			// iPads can change the visible area (rotation, bars) without the pad itself reporting a resize
+			const win = globalThis.window
+			win?.addEventListener('resize', update)
+			win?.addEventListener('orientationchange', update)
+			win?.visualViewport?.addEventListener('resize', update)
+			destroyRef.onDestroy(() => {
+				observer.disconnect()
+				win?.removeEventListener('resize', update)
+				win?.removeEventListener('orientationchange', update)
+				win?.visualViewport?.removeEventListener('resize', update)
+			})
 		})
 	}
 
