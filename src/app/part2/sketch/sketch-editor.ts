@@ -229,9 +229,9 @@ export class SketchEditor {
 		this.svg().nativeElement.setPointerCapture(event.pointerId)
 		event.preventDefault()
 
-		// The handles of a selected segment can always be grabbed
+		// The handles of a selected segment can always be grabbed (also with the Clip tool still active)
 		const selected = state.selected()
-		if (selected && (tool === 'pointer')) {
+		if (selected && (tool === 'pointer' || tool === 'clip')) {
 			const handle = this.handleAt(selected, px)
 			if (handle) {
 				this.drag.set(handle === 'move'
